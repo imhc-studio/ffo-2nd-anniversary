@@ -1,0 +1,21 @@
+{
+  "name": "F.F.O 兩週年報告",
+  "short_name": "FFO兩週年",
+  "description": "勾選你參加過的 F.F.O 活動，產出專屬的兩週年報告圖卡。資料只存在你的手機，不會上傳。",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#D9BC92",
+  "theme_color": "#D9BC92",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

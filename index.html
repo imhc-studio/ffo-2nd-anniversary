@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>F.F.O 兩週年報告</title>
+<meta name="description" content="勾選你參加過的 F.F.O 活動，產出專屬的兩週年報告圖卡。資料只存在你的手機，不會上傳。">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="FFO兩週年">
+<meta property="og:type" content="website">
+<meta property="og:title" content="F.F.O 兩週年報告">
+<meta property="og:description" content="勾選你參加過的 F.F.O 活動，產出專屬的兩週年報告圖卡。資料只存在你的手機，不會上傳。">
+<meta property="og:image" content="https://imhc-studio.github.io/ffo-2nd-anniversary/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://imhc-studio.github.io/ffo-2nd-anniversary/">
+<meta name="twitter:card" content="summary_large_image">
+<script data-goatcounter="https://imhc-studio.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<meta name="theme-color" content="#D9BC92">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Dokdo&family=Courier+Prime:wght@400;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/font.css?v=20261202v">
+<link rel="stylesheet" href="css/font-rounded.css?v=20261202v">
+<link rel="stylesheet" href="css/style.css?v=20261202v">
+</head>
+<body>
+<div id="app">
+
+  <!-- 頂部進度：資料夾索引標籤 -->
+  <header class="top" id="top">
+    <nav class="folder" id="progress" aria-label="步驟" >
+      <button class="ftab" type="button" data-step="1" style="--c:#F3E3B8"><b>01</b><span>個人檔案</span></button>
+      <button class="ftab" type="button" data-step="2" style="--c:#CFDDF0"><b>02</b><span>活動紀錄</span></button>
+      <button class="ftab" type="button" data-step="3" style="--c:#F2CFD3"><b>03</b><span>照片紀錄</span></button>
+      <button class="ftab" type="button" data-step="4" style="--c:#D3E6CF"><b>04</b><span>週年報告</span></button>
+    </nav>
+  </header>
+
+  <!-- 資料夾內頁：底色跟著目前的分頁走 -->
+  <main class="page" id="page">
+
+  <!-- 步驟 1：基本資料 -->
+  <section class="step" id="step1" hidden>
+    <h1 class="hand">嗨，Backpack</h1>
+    <p class="lead">先來介紹一下你自己吧～</p>
+
+    <div class="pw block">
+      <div class="tape yellow" style="left:58%;top:-12px;width:110px;transform:rotate(3deg)"></div>
+      <div class="sheet rough">
+        <div class="k" style="margin-bottom:12px">PROFILE · 我的檔案</div>
+        <label class="f">
+          <span class="lb">你的暱稱</span>
+          <input id="nameInput" class="name-in" type="text" autocomplete="nickname" placeholder="例如：小背包">
+          <span class="hint"><span>會出現在你的週年報告上</span></span>
+        </label>
+        <label class="f">
+          <span class="lb">入坑日期</span>
+          <input id="sinceInput" type="date">
+          <span class="hint"><span>會算出「成為 Backpack 的第幾天」</span></span>
+        </label>
+      </div>
+    </div>
+
+    <div class="pw block">
+      <div class="tape pink" style="right:30px;top:-12px;width:90px;transform:rotate(4deg)"></div>
+      <div class="sheet rough">
+        <div class="lb">最愛的成員 <em>可以選很多位喔！</em></div>
+        <div class="mems" id="members"></div>
+        <div class="links"><button type="button" id="memToggle">全部選取</button></div>
+      </div>
+    </div>
+
+    <p class="err" id="err1" role="alert"></p>
+    <button class="ticket-btn" id="next1" type="button"><span><small>NEXT STATION</small>下一站：活動紀錄</span><span class="arw">→</span></button>
+  </section>
+
+  <!-- 步驟 2：勾選活動 -->
+  <section class="step" id="step2" hidden>
+    <h1 class="hand">你看過哪些場？</h1>
+    <p class="lead">先選要蓋哪一種章，再點票根蓋章，會自動幫你記住。</p>
+
+    <!-- 要蓋哪一種章（獨立一塊，不跟篩選器擠在一起） -->
+    <div class="pw block modewrap">
+      <div class="sheet rough modebox">
+        <div class="k">STAMP TYPE · 要蓋哪一種章</div>
+        <div class="mode" id="modePick" role="group" aria-label="要蓋哪一種章"><button type="button" data-m="live" aria-pressed="true"><span class="mi"></span>現場章</button><button type="button" data-m="web" aria-pressed="false"><span class="mi"></span>線上章</button></div>
+        <p class="mode-hint" id="modeHint"></p>
+      </div>
+    </div>
+
+    <div class="barwrap pw">
+      <div class="bar rough">
+        <div class="row">
+          <div class="cnt"><span class="k">STAMPS 已蓋章</span><b id="checkedN">0</b><span>/ <span id="totalN">0</span> 場</span><small class="split" id="cntSplit"></small></div>
+          <div class="acts"><button class="pill" type="button" id="evAll">✓ 全選</button><button class="pill" type="button" id="evNone">清除</button></div>
+        </div>
+        <div class="tabs-wrap"><div class="tabs" id="typeChips"></div></div>
+        <div class="row2"><div class="yrs" id="yearChips"></div><button class="pill tog" type="button" id="onlyOn" aria-pressed="false">只看已勾選</button></div>
+      </div>
+    </div>
+
+    <div class="fold"><button type="button" id="evFold">▴ 收合全部月份</button></div>
+    <div id="eventList"></div>
+
+    <button class="ticket-btn" data-go="3" type="button"><span><small>NEXT STATION</small>下一站：照片紀錄</span><span class="arw">→</span></button>
+    <div class="back"><button type="button" data-go="1">← 回上一站</button></div>
+  </section>
+
+  <!-- 步驟 3：上傳照片（下一階段實作） -->
+  <section class="step" id="step3" hidden>
+    <h1 class="hand">放上你的照片</h1>
+    <div id="photoSlots"></div>
+    <p class="privacy">🔒 照片不會離開你的手機，網站看不到也存不到。</p>
+    <button class="ticket-btn" data-go="4" type="button"><span><small>LAST STOP</small>查看週年報告</span><span class="arw">→</span></button>
+    <div class="back"><button type="button" data-go="2">← 回上一站</button></div>
+  </section>
+
+  <!-- 步驟 4：週年報告圖卡 -->
+  <section class="step" id="step4" hidden>
+    <h1 class="hand" id="reportTitle">我的週年報告</h1>
+    <div class="tune">
+      <div class="tune-row"><span class="k">背景</span><div class="swatches" id="bgPick"></div></div>
+      <div class="tune-row"><span class="k">下方</span><div class="seg" id="bottomPick"><button class="pill tog" type="button" data-v="lyric" aria-pressed="true">歌詞</button><button class="pill tog" type="button" data-v="milestone" aria-pressed="false">重要時刻</button><button class="pill tog" type="button" data-v="badges" aria-pressed="false">全部成就</button></div></div>
+      <div class="tune-row"><span class="k">成就</span><button class="pill" type="button" id="badgeBtn">選擇要放的成就</button></div>
+      <div class="badge-pick" id="badgePick" hidden>
+        <p class="hint">點貼紙挑選，打勾的會放上圖卡，最多 6 個。沒挑的話，會自動放最稀有的 6 個。</p>
+        <div class="chips" id="badgeChips"></div>
+        <button class="pill ghost" type="button" id="badgeReset">恢復自動</button>
+      </div>
+    </div>
+    <div class="cardbox" id="cardBox">
+      <img id="cardImg" alt="我的 F.F.O 兩週年報告圖卡">
+      <div class="cardwait">正在做你的圖卡…</div>
+    </div>
+    <p class="save-hint" id="saveHint">長按上面的圖片，即可下載圖片</p>
+    <button class="ticket-btn" id="shareUrlBtn" type="button"><span><small>SHARE</small><span class="at">分享給朋友</span></span><span class="arw">↗</span></button>
+    <p class="tag-hint" id="tagHint" hidden>歡迎將圖片分享至限時動態，並標記 <b id="igHandle"></b> 認證</p>
+    <div class="back">
+      <button type="button" data-go="2">← 回去改勾選</button>
+      <button type="button" id="restart">重新開始</button>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <div class="credit">
+      <p id="disclaimer"></p>
+      <p>© 2026 HC · imhc-studio　非官方粉絲應援作品</p>
+      <div class="social">
+        <a class="soc" href="https://www.instagram.com/_im_hc/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.3" fill="currentColor"/></svg><span>Instagram</span></a>
+        <a class="soc" href="https://imhc-studio.github.io/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4.5 20.5c1.2-4 4.2-6 7.5-6s6.3 2 7.5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>關於我</span></a>
+      </div>
+    </div>
+  </footer>
+  </main>
+</div>
+
+<script src="js/paper.js?v=20261202v"></script>
+<script src="js/photo.js?v=20261202v"></script>
+<script src="js/stats.js?v=20261202v"></script>
+<script src="js/card.js?v=20261202v"></script>
+<script src="js/app.js?v=20261202v"></script>
+</body>
+</html>
