@@ -24,7 +24,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Dokdo&family=Courier+Prime:wght@400;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/font.css?v=20261203d">
 <link rel="stylesheet" href="css/font-rounded.css?v=20261203d">
-<link rel="stylesheet" href="css/style.css?v=20261203f">
+<link rel="stylesheet" href="css/style.css?v=20261203g">
 </head>
 <body>
 <div class="kraft-bg" aria-hidden="true"></div>
@@ -138,6 +138,7 @@
     </div>
     <p class="save-hint" id="saveHint">長按上面的圖片，即可下載圖片</p>
     <button class="ticket-btn" id="shareUrlBtn" type="button"><span><small>SHARE</small><span class="at">分享給朋友</span></span><span class="arw">↗</span></button>
+    <button class="ticket-btn book-btn" id="bookBtn" type="button"><span><small>STICKER BOOK</small>貼紙收集冊<span class="got" id="bookBtnGot"></span></span><span class="arw">→</span></button>
     <p class="tag-hint" id="tagHint" hidden>歡迎將圖片分享至限時動態，並標記 <b id="igHandle"></b> 認證</p>
     <div class="back">
       <button type="button" data-go="2">← 回去改勾選</button>
@@ -158,10 +159,23 @@
   </main>
 </div>
 
+<!-- 貼紙收集冊：第 4 步點「貼紙收集冊」從下方滑出 -->
+<div class="book" id="book" role="dialog" aria-modal="true" aria-labelledby="bookTitle" aria-hidden="true">
+  <div class="book-in">
+    <div class="book-head">
+      <h1 class="hand" id="bookTitle">貼紙收集冊</h1>
+      <button class="book-x" id="bookClose" type="button" aria-label="關閉">✕</button>
+      <div class="book-prog">你收集了 <b id="bookGot"></b><div class="book-bar"><i id="bookBar"></i></div></div>
+    </div>
+    <div id="bookTiers"></div>
+    <p class="book-foot">還沒拿到的貼紙，去更多活動就有機會解鎖！</p>
+  </div>
+</div>
+
 <script src="js/paper.js?v=20261203d"></script>
 <script src="js/photo.js?v=20261203d"></script>
 <script src="js/stats.js?v=20261203d"></script>
 <script src="js/card.js?v=20261203d"></script>
-<script src="js/app.js?v=20261203d"></script>
+<script src="js/app.js?v=20261203e"></script>
 </body>
 </html>

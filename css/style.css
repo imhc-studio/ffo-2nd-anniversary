@@ -314,3 +314,40 @@ button { font: inherit; color: inherit; }
 .bpick.full { opacity: .3; }
 .bpick .ck { position: absolute; right: 2px; top: 2px; width: 22px; height: 22px; border-radius: 50%; background: var(--red); color: #fff; font-size: 13px; font-weight: 900; display: grid; place-items: center; box-shadow: 0 0 0 2px var(--cream); opacity: 0; transform: scale(.4); transition: all .15s cubic-bezier(.3,1.6,.5,1); }
 .bpick[aria-pressed=true] .ck { opacity: 1; transform: none; }
+
+/* ===== 貼紙收集冊（第 4 步的入口＋從下方滑出的全螢幕頁） ===== */
+.ticket-btn.book-btn { background: #F2C94C; color: var(--ink); margin-top: 12px; }
+.ticket-btn.book-btn .got { font: 700 13px var(--num); background: rgba(42,36,32,.1); border-radius: 99px; padding: 2px 9px; margin-left: 8px; vertical-align: 2px; }
+.ticket-btn.book-btn .got:empty { display: none; }
+/* 只用位移滑進滑出，不做淡入淡出（不會卡在半透明）；關著的時候 visibility 藏起來，點不到也讀不到 */
+.book { position: fixed; inset: 0; z-index: 60; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  background-color: var(--paper);
+  background-image: linear-gradient(rgba(43,63,143,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(43,63,143,.07) 1px, transparent 1px);
+  background-size: 22px 22px; background-attachment: local;
+  transform: translateY(100%); visibility: hidden; transition: transform .32s cubic-bezier(.2,.8,.2,1), visibility 0s .32s; }
+.book.open { transform: none; visibility: visible; transition: transform .32s cubic-bezier(.2,.8,.2,1), visibility 0s; }
+html.book-on, html.book-on body { overflow: hidden; }
+.book-in { max-width: 480px; margin: 0 auto; padding-bottom: env(safe-area-inset-bottom); }
+.book-head { position: sticky; top: 0; z-index: 2; padding: calc(20px + env(safe-area-inset-top)) 18px 12px; background: rgba(255,253,248,.94); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); border-bottom: 1.5px dashed rgba(42,36,32,.2); }
+.book-head h1 { font: 400 32px var(--hand); line-height: 1.1; }
+.book-x { position: absolute; right: 14px; top: calc(18px + env(safe-area-inset-top)); width: 36px; height: 36px; border-radius: 50%; border: none; background: rgba(42,36,32,.08); font-size: 17px; cursor: pointer; }
+.book-prog { display: flex; align-items: center; gap: 10px; margin-top: 8px; font-size: 13px; color: var(--grey); }
+.book-prog b { font: 800 18px var(--num); color: var(--ink); }
+.book-bar { flex: 1; height: 8px; border-radius: 99px; background: rgba(42,36,32,.1); overflow: hidden; }
+.book-bar i { display: block; height: 100%; background: #F2C94C; border-radius: 99px; }
+.book-tier { padding: 18px 12px 4px; }
+.book-tier h2 { display: flex; align-items: baseline; gap: 8px; font: 900 15px var(--sans); padding: 0 4px 8px; }
+.book-tier h2 .st { color: #D9A520; letter-spacing: 1px; font-size: 14px; }
+.book-tier h2 .n { margin-left: auto; font: 700 12px var(--num); color: var(--grey); }
+.book-tier .note { font-size: 11px; color: var(--grey); padding: 0 4px 8px; margin-top: -4px; }
+.book-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 6px; }
+.bk { text-align: center; }
+.bk .pic { width: 100%; aspect-ratio: 220 / 236; }
+.bk img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.bk img:not([src]) { visibility: hidden; }
+.bk .nm { font-weight: 900; font-size: 12.5px; line-height: 1.3; margin-top: 2px; }
+.bk .cd { font-size: 11px; line-height: 1.4; color: var(--grey); margin-top: 2px; padding: 0 2px; }
+/* 還沒拿到：灰階 */
+.bk.off img { filter: grayscale(1) sepia(.25) brightness(1.22) contrast(.55); opacity: .6; }
+.bk.off .nm { color: #9C9083; }
+.book-foot { text-align: center; font-size: 11px; color: var(--grey); padding: 22px 0 40px; }

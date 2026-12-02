@@ -375,6 +375,7 @@
     const picked = events.filter(e => state.checked.includes(e.id));
     const s = Stats.compute(picked, events, state, cfg);
     renderTune(s);
+    bookStats = s; bookCount(s);
     $('#reportTitle').textContent = `${state.name || '你'}的週年報告`;
     const box = $('#cardBox'), img = $('#cardImg');
     box.classList.remove('ready');
@@ -462,6 +463,81 @@
     state.badgeIds = on; save(); renderReport();
   });
   $('#badgeReset').onclick = () => { if (allMode) state.badgeOff = []; else state.badgeIds = null; save(); renderReport(); };
+
+  // ---------- 貼紙收集冊：全部成就，拿到的彩色、沒拿到的灰階 ----------
+  // 分區、說明都在 config/badges.json（bookTiers、desc）。排列只看設定裡的稀有度，不受最愛成員加權影響，每個人看到的順序一樣
+  let bookStats = null;
+  const bookAll = () => cfg.badges.badges.filter(b => b.rule);
+  function bookCount(s) {
+    $('#bookBtnGot').textContent = `${s.badges.length}／${bookAll().length}`;
+  }
+  // 唯粉認證：只放自己那一款＋一張團粉（鼓勵用，不算進總數）；拿到團粉的人只看到團粉
+  function soloSlots(b, gotSolo) {
+    const groupB = { ...b, name: b.rule.allName || '團粉認證', group: true };
+    if (gotSolo && gotSolo.group) return [{ b: groupB, own: true, nm: esc(groupB.name), cd: b.groupDone || '' }];
+    let who = gotSolo && gotSolo.member;
+    if (!who) {           // 還沒拿到：顯示最愛成員裡單獨行程去最多的那位（一樣多就照成員順序）
+      const n = {};
+      events.filter(e => state.checked.includes(e.id) && e.members && e.members.length === 1).forEach(e => { n[e.members[0]] = (n[e.members[0]] || 0) + 1; });
+      const faves = M.filter(m => state.fave.includes(m));
+      who = (faves.length ? faves : M).reduce((a, m) => (n[m] || 0) > (n[a] || 0) ? m : a);
+    }
+    return [
+      { b: { ...b, name: b.name.replace('{member}', who), member: who }, own: !!gotSolo, nm: `${esc(who)}<br>唯粉認證`, cd: b.desc || '' },
+      { b: groupB, own: false, nm: esc(groupB.name), cd: b.groupHint || '' }
+    ];
+  }
+  function renderBook() {
+    const s = bookStats; if (!s) return;
+    const all = bookAll(), got = new Map(s.badges.map(b => [b.id, b]));
+    $('#bookGot').textContent = `${got.size}／${all.length}`;
+    $('#bookBar').style.width = (got.size / all.length * 100) + '%';
+    const tiers = cfg.badges.bookTiers || [{ name: '全部成就', stars: 0, min: -Infinity }];
+    const tierOf = b => tiers.findIndex(t => b.priority >= t.min);
+    $('#bookTiers').innerHTML = '';
+    tiers.forEach((t, ti) => {
+      const bs = all.filter(b => tierOf(b) === ti); if (!bs.length) return;
+      const slots = [];
+      bs.forEach(b => {
+        if (b.id === 'solo') { slots.push(...soloSlots(b, got.get('solo'))); return; }
+        slots.push({ b, own: got.has(b.id), nm: esc(b.name), cd: b.desc || '' });
+      });
+      slots.forEach((x, i) => { x.i = i; });
+      slots.sort((a, c) => (c.own - a.own) || (c.b.priority - a.b.priority) || (a.i - c.i));   // 拿到的排前面，再依稀有度
+      const have = bs.filter(b => got.has(b.id)).length;
+      const sec = document.createElement('section');
+      sec.className = 'book-tier';
+      sec.innerHTML = `<h2>${t.stars ? `<span class="st">${'★'.repeat(t.stars)}</span>` : ''}${esc(t.name)}<span class="n">${have}／${bs.length}</span></h2>${t.note ? `<p class="note">${esc(t.note)}</p>` : ''}<div class="book-grid"></div>`;
+      const grid = sec.querySelector('.book-grid');
+      slots.forEach(x => {
+        const cell = document.createElement('div');
+        cell.className = 'bk' + (x.own ? '' : ' off');
+        cell.innerHTML = `<div class="pic"><img alt="${esc(x.b.name)}${x.own ? '' : '（還沒拿到）'}"></div><div class="nm">${x.nm}</div>${x.cd ? `<div class="cd">${esc(x.cd)}</div>` : ''}`;
+        grid.appendChild(cell);
+        Card.badgeImage(x.b, cfg.site).then(u => { cell.querySelector('img').src = u; });
+      });
+      $('#bookTiers').appendChild(sec);
+    });
+  }
+  const book = $('#book');
+  function openBook() {
+    renderBook();
+    book.scrollTop = 0;
+    book.classList.add('open'); book.setAttribute('aria-hidden', 'false');
+    document.documentElement.classList.add('book-on');
+    if (!(history.state && history.state.book)) history.pushState({ book: 1 }, '');   // 手機的「返回」可以關掉收集冊
+    $('#bookClose').focus({ preventScroll: true });
+  }
+  function hideBook() {
+    if (!book.classList.contains('open')) return;
+    book.classList.remove('open'); book.setAttribute('aria-hidden', 'true');
+    document.documentElement.classList.remove('book-on');
+    $('#bookBtn').focus({ preventScroll: true });
+  }
+  $('#bookBtn').onclick = openBook;
+  $('#bookClose').onclick = () => { if (history.state && history.state.book) history.back(); else hideBook(); };
+  addEventListener('popstate', hideBook);
+  addEventListener('keydown', e => { if (e.key === 'Escape' && book.classList.contains('open')) $('#bookClose').click(); });
 
   // 分享網址：手機開分享選單；電腦（或不支援）就複製網址
   $('#shareUrlBtn').onclick = async () => {
