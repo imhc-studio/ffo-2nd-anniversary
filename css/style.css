@@ -351,3 +351,5 @@ html.book-on, html.book-on body { overflow: hidden; }
 .bk.off img { filter: grayscale(1) sepia(.25) brightness(1.22) contrast(.55); opacity: .6; }
 .bk.off .nm { color: #9C9083; }
 .book-foot { text-align: center; font-size: 11px; color: var(--grey); padding: 22px 0 40px; }
+/* 票根按鈕右邊的線條圖示：分享（方框＋向上箭頭）、貼紙收集冊（打開的書）。圖示 22px、viewBox 24 → stroke-width 1.64＝畫面上 1.5px */
+.ticket-btn .share-ic { width: 22px; height: 22px; flex: none; display: block; }
