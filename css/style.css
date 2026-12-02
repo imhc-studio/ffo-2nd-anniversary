@@ -109,8 +109,8 @@ button { font: inherit; color: inherit; }
 
 /* ===== 步驟 2：工具列 ===== */
 .barwrap { position: sticky; top: var(--topH); z-index: 15; margin-bottom: 14px; }
-/* 已蓋章篩選器：下緣一條漸層陰影（不用 filter，iPhone 上一定看得到），捲動時跟票根分得開 */
-.barwrap::after { content: ""; position: absolute; left: 4px; right: 4px; top: 100%; height: 16px; background: linear-gradient(rgba(50,30,10,.28), rgba(50,30,10,0)); pointer-events: none; }
+/* 已蓋章篩選器：後面放一塊跟篩選器一樣大的色塊，模糊往外散開當陰影（不會有分界線），捲動時跟票根分得開 */
+.barwrap::after { content: ""; position: absolute; inset: 4px 6px 0; z-index: -1; background: rgba(50,30,10,.32); transform: translateY(8px); filter: blur(9px); pointer-events: none; }
 .bar { background: var(--cream); padding: 14px 16px 12px; }
 .bar .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .cnt { line-height: 1; }
@@ -141,9 +141,14 @@ button { font: inherit; color: inherit; }
 
 /* 票根：撕線上下兩個小凹洞＋虛線 */
 .evs { display: flex; flex-direction: column; gap: 9px; }
-/* 票根陰影：畫在票根後面的一塊（box-shadow），不用 filter，蓋章時 iPhone 不會重畫陰影而閃一下 */
-.evw { position: relative; isolation: isolate; }
-.evw::before { content: ""; position: absolute; inset: 2px 2px 1px; z-index: -1; box-shadow: 0 1px 1px rgba(50,30,10,.28), 0 6px 9px rgba(50,30,10,.17); pointer-events: none; }   /* 每張票自己的陰影：點一張不會牽動整個月份 */
+/* 票根陰影：票根後面放兩片跟票根同形狀（含半圓孔）的模糊色塊。
+   陰影不包在票根外層，蓋章時 iPhone 不會重畫陰影而閃一下 */
+.evw { --perf: calc(100% - 72px); position: relative; isolation: isolate; }
+.evw::before, .evw::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  -webkit-mask: radial-gradient(circle at var(--perf) 0, transparent 7px, #000 7.5px), radial-gradient(circle at var(--perf) 100%, transparent 7px, #000 7.5px); -webkit-mask-composite: source-in;
+  mask: radial-gradient(circle at var(--perf) 0, transparent 7px, #000 7.5px), radial-gradient(circle at var(--perf) 100%, transparent 7px, #000 7.5px); mask-composite: intersect; }
+.evw::before { background: rgba(50,30,10,.17); transform: translateY(6px); filter: blur(5px); }   /* 遠的一層 */
+.evw::after { background: rgba(50,30,10,.28); transform: translateY(1px); filter: blur(.6px); }   /* 貼著紙邊的一層 */   /* 每張票自己的陰影：點一張不會牽動整個月份 */
 .ev { --perf: calc(100% - 72px); display: flex; gap: 12px; align-items: center; padding: 13px 14px; cursor: pointer; position: relative; background: var(--cream);
   -webkit-mask: radial-gradient(circle at var(--perf) 0, transparent 7px, #000 7.5px), radial-gradient(circle at var(--perf) 100%, transparent 7px, #000 7.5px); -webkit-mask-composite: source-in;
   mask: radial-gradient(circle at var(--perf) 0, transparent 7px, #000 7.5px), radial-gradient(circle at var(--perf) 100%, transparent 7px, #000 7.5px); mask-composite: intersect; }
