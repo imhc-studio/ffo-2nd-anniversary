@@ -37,6 +37,20 @@
   if (!state.photos || typeof state.photos !== 'object') state.photos = {};   // 活動被刪掉時自動清掉
   const save = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {} };
 
+  // ---------- 點擊統計（GoatCounter）：只記「發生了幾次」，不帶任何使用者填的資料 ----------
+  // count.js 只在上線版有（build-public.py 加的），本機預覽不會送；它是非同步載入，還沒好就等一下再送
+  // GoatCounter 帳號裡還有其他網站：事件名稱前面都加上這個網站的路徑，跟網頁瀏覽排在一起，也好搜尋
+  const TRACK_PREFIX = 'ffo-2nd-anniversary/';
+  function track(path, title) {
+    let tries = 0;
+    const send = () => {
+      const gc = window.goatcounter;
+      if (gc && gc.count) { try { gc.count({ path: TRACK_PREFIX + path, title: 'F.F.O 兩週年｜' + title, event: true }); } catch (e) {} return; }
+      if (++tries < 20) setTimeout(send, 500);
+    };
+    send();
+  }
+
   // 危險按鈕：按第一下變成「再按一次確認」，3 秒內再按才執行（不用跳出視窗，各家瀏覽器都能用）
   function twoTap(btn, askText, action) {
     let timer = null; const orig = btn.textContent;
@@ -370,6 +384,7 @@
 
   // ---------- 步驟 4（暫時版：先用文字確認統計正確） ----------
   let cardSeq = 0, cardURL = null;
+  let reportTracked = false;
   async function renderReport() {
     const seq = ++cardSeq;
     const picked = events.filter(e => state.checked.includes(e.id));
@@ -392,6 +407,7 @@
       cardURL = URL.createObjectURL(blob);
       img.src = cardURL;
       box.classList.add('ready');
+      if (!reportTracked) { reportTracked = true; track('report-done', '做完報告（圖卡產出）'); }   // 每次打開網頁只算一次，換背景重畫不重複算
       cv.width = cv.height = 0;
     } catch (e) {
       box.querySelector('.cardwait').textContent = '圖卡做不出來 😢 重新整理再試一次';
@@ -521,6 +537,7 @@
   }
   const book = $('#book');
   function openBook() {
+    track('sticker-book-open', '打開貼紙收集冊');
     renderBook();
     book.scrollTop = 0;
     book.classList.add('open'); book.setAttribute('aria-hidden', 'false');
@@ -541,6 +558,7 @@
 
   // 分享網址：手機開分享選單；電腦（或不支援）就複製網址
   $('#shareUrlBtn').onclick = async () => {
+    track('share-click', '按分享給朋友');
     const b = $('#shareUrlBtn').querySelector('.at'), url = location.origin + location.pathname;
     try {
       if (navigator.share) { await navigator.share({ title: 'F.F.O 兩週年報告', text: '來做你的 F.F.O 兩週年報告！', url }); return; }
