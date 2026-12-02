@@ -1,0 +1,66 @@
+{
+  "_說明": "徽章設定。唯粉認證：7 位成員全選的人改給 allName（團粉認證）。name 是顯示名稱，可以直接改；rule 是判斷規則，改門檻改數字就好。priority 越大越稀有，圖卡最多放 maxOnCard 個，超過時優先放稀有的。",
+  "maxOnCard": 6,
+  "minOnCard": 2,
+
+  "_場地標記說明": "場地不會公開。轉換資料時，下面這些場地會換成看不出地點的標記，給全勤類徽章用。",
+  "venueFlags": {
+    "南港瓶蓋工廠": "bottlecap",
+    "台北小巨蛋": "arena"
+  },
+
+  "badges": [
+    { "id": "since",     "name": "入坑紀念章",      "icon": "backpack", "priority": 1,  "guaranteed": true,
+      "rule": { "type": "hasSinceDate" } },
+    { "id": "opened",    "name": "三見鍾情", "icon": "ticket",   "priority": 2,  "guaranteed": true,
+      "rule": { "type": "minEvents", "min": 3 } },
+    { "id": "firstticket", "name": "第一張票根",    "icon": "ticket",   "priority": 1.5, "guaranteed": true,
+      "rule": { "type": "minEvents", "min": 1 } },
+    { "id": "solo",      "name": "{member} 唯粉認證", "icon": "heart",    "priority": 5,
+      "rule": { "type": "soloMember", "min": 2, "allName": "團粉認證" } },
+    { "id": "bottlecap", "name": "瓶蓋工廠全勤獎",    "icon": "cap",      "priority": 8,
+      "rule": { "type": "allWithFlag", "flag": "bottlecap" } },
+    { "id": "arena",     "name": "登上台北小巨蛋",    "icon": "arena",    "priority": 7,
+      "rule": { "type": "anyWithFlag", "flag": "arena" } },
+    { "id": "island",    "name": "環島巡禮",          "icon": "map",      "priority": 6,
+      "rule": { "type": "allRegions" } },
+    { "id": "dance",     "name": "跟著KATO老師舞力全開",            "icon": "music",    "priority": 4,
+      "rule": { "type": "nameContains", "keyword": "舞蹈課", "min": 1 } },
+    { "id": "firstsaw",  "name": "是我先看到ㄉ！",    "icon": "eye",      "priority": 9,
+      "rule": { "type": "eventOnDate", "date": "2024-12-28" } },
+    { "id": "milestone", "name": "重要時刻你都在",  "icon": "shield",   "priority": 10,
+      "rule": { "type": "allMilestones" } },
+    { "id": "signing",   "name": "簽唱會全勤獎",    "icon": "flag",     "priority": 7,
+      "rule": { "type": "allOfType", "types": ["簽唱會"] } },
+    { "id": "camera",    "name": "最上鏡觀眾獎",    "icon": "tv",       "priority": 5,
+      "rule": { "type": "minType", "types": ["節目錄製"], "min": 3 } },
+    { "id": "drama",     "name": "資深劇粉",        "icon": "hexagon",  "priority": 5,
+      "rule": { "type": "minType", "types": ["戲劇活動"], "min": 3 } },
+
+    { "id": "online",    "name": "螢幕前的應援",    "icon": "tv",       "priority": 2,
+      "rule": { "type": "minOnline", "min": 3 } },
+
+    { "id": "online10",  "name": "網路第一排",      "icon": "tv",       "priority": 5,
+      "rule": { "type": "minOnline", "min": 10 } },
+
+    { "id": "mvall",     "name": "探班全勤獎",      "icon": "clap",     "priority": 7,
+      "rule": { "type": "allOfType", "types": ["MV探班"] } },
+    { "id": "concert",   "name": "首場專場",        "icon": "burst",    "priority": 4,
+      "rule": { "type": "hasEvent", "id": "20260705-1" } },
+
+    { "_說明": "以下是指定場次，顯示順位比較低。boost＝最愛成員包含某人時，稀有度改成後面的數字。id 是活動編號（日期-當天第幾場），可在 data/events.json 查" },
+    { "id": "east",      "name": "首場東部活動",    "icon": "sun",      "priority": 3,
+      "rule": { "type": "hasEvent", "id": "20250727-1" } },
+    { "id": "firstsong", "name": "見甜分冷首唱",    "icon": "diamond",  "priority": 3,
+      "boost": { "ifFave": "俊希", "priority": 6 },
+      "rule": { "type": "hasEvent", "id": "20260501-1" } },
+    { "id": "altitude",  "name": "解鎖海拔最高",    "icon": "mountain", "priority": 3,
+      "rule": { "type": "hasEvent", "id": "20260815-1" } },
+    { "id": "central",   "name": "首場中部活動",    "icon": "sun",      "priority": 3,
+      "rule": { "type": "hasEvent", "id": "20250123-1" } },
+    { "id": "south",     "name": "首場南部活動",    "icon": "sun",      "priority": 3,
+      "rule": { "type": "hasEvent", "id": "20250316-1" } },
+    { "id": "hakka",     "name": "客語版腦漂",      "icon": "cloud",    "priority": 3,
+      "rule": { "type": "hasEvent", "id": "20250620-1" } }
+  ]
+}

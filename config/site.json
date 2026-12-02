@@ -1,0 +1,29 @@
+{
+  "_說明": "網站基本設定。改完存檔、上傳就生效，不用改程式。",
+
+  "_成員順序": "依年齡排序，網頁按鈕和報告都照這個順序",
+  "members": ["鈞嘉", "俊希", "小新", "彥旭", "勝銘", "加藤", "至琦"],
+  "_應援色": "官方應援色（貼紙用）。text 是貼紙選中時的字色，淺色底用深字比較好讀。",
+  "memberColors": {
+    "鈞嘉": { "color": "#E8833A", "text": "#FFF8EE", "label": "橘" },
+    "俊希": { "color": "#EE9DB4", "text": "#4A1E2B", "label": "粉" },
+    "小新": { "color": "#8C68B8", "text": "#FFF8EE", "label": "紫" },
+    "彥旭": { "color": "#2F5DB5", "text": "#FFF8EE", "label": "藍" },
+    "勝銘": { "color": "#CF3B30", "text": "#FFF8EE", "label": "紅" },
+    "加藤": { "color": "#86C3E6", "text": "#173A52", "label": "淺藍" },
+    "至琦": { "color": "#4E9A5B", "text": "#FFF8EE", "label": "綠" }
+  },
+  "types": ["演出", "商演", "一日店長", "MV探班", "節目錄製", "見面會/演唱會", "簽唱會", "Dolfan活動/握手會", "綜藝/頒獎/記者會", "戲劇活動", "生日", "其他"],
+
+  "nameMaxLength": 6,
+  "allowFutureEvents": true,
+  "allBadgesLayout": false,
+  "allMembersText": "F.F.O",
+
+  "_限動標記": "報告頁提醒大家發限動時標記的 IG 帳號（不用加 @）；留空就不顯示",
+  "igHandle": "_im_hc",
+  "disclaimer": "活動資料整理自公開報導與粉絲整理，以官方公告為準。",
+
+  "debutDate": "2024-12-28",
+  "anniversaryDate": "2026-12-28"
+}

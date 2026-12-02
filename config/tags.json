@@ -1,0 +1,10 @@
+{
+  "_說明": "主標籤（每人一個，『你是哪一型』）。由上往下檢查，第一個符合的就是你的標籤。名稱、文案可以直接改；門檻改數字。",
+  "tags": [
+    { "id": "veteran",   "name": "活動資深股東",   "text": "（文案待補）", "rule": { "type": "minEvents", "min": 40 } },
+    { "id": "manager",   "name": "店長收藏家",     "text": "（文案待補）", "rule": { "type": "topTypes", "types": ["一日店長"], "min": 5 } },
+    { "id": "handshake", "name": "簽唱握手常駐戶", "text": "（文案待補）", "rule": { "type": "topTypes", "types": ["簽唱會", "Dolfan活動/握手會"], "min": 3 } },
+    { "id": "chill",     "name": "佛系養成派",     "text": "（文案待補）", "rule": { "type": "maxEvents", "max": 9 } }
+  ],
+  "default": { "id": "default", "name": "Backpack 隨行中", "text": "（文案待補）" }
+}
