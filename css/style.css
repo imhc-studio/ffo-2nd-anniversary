@@ -22,12 +22,17 @@
 html { -webkit-text-size-adjust: 100%; }
 /* 背景和頂部標籤區都用同一張牛皮紙，對齊視窗（fixed）才不會在標籤區周圍看到方框 */
 body {
-  background: var(--kraft) var(--kraft-tex, none) 0 0 / 540px auto fixed;
+  background: var(--kraft);
   font-family: var(--sans); color: var(--ink); min-height: 100vh;
   -webkit-tap-highlight-color: transparent;
 }
 button { font: inherit; color: inherit; }
-#app { max-width: 480px; margin: 0 auto; padding: 0 10px; }
+/* 牛皮紙另外放一層固定在畫面上的底（iPhone Safari 不支援 background fixed，直接寫在 body 會跟著捲）
+   用真的元素＋translateZ(0) 讓 iPhone 把它獨立成一層，不會被畫進捲動的頁面裡 */
+.kraft-bg { position: fixed; top: 0; left: 0; right: 0; height: 100lvh; z-index: 0; pointer-events: none; transform: translateZ(0);
+  background: var(--kraft) var(--kraft-tex, none) 0 0 / 540px auto; }
+
+#app { position: relative; z-index: 1; max-width: 480px; margin: 0 auto; padding: 0 10px; }
 [hidden] { display: none !important; }
 
 /* 紙張：外層 .pw 負責陰影，內層 .rough 由 JS 切出不規則邊 */
@@ -41,11 +46,15 @@ button { font: inherit; color: inherit; }
 /* ===== 頂部：資料夾索引標籤 ===== */
 .top { position: sticky; top: 0; z-index: 20; margin: 0 -10px; padding: calc(16px + env(safe-area-inset-top)) 10px 0;
   background: var(--kraft) var(--kraft-tex, none) 0 0 / 540px auto fixed; }
+/* iPhone／iPad 不支援 fixed → 標籤區改成手動對齊畫面左上角（它永遠黏在最上面，所以跟底層對得起來） */
+@supports (-webkit-touch-callout: none) {
+  .top { background-attachment: scroll; background-position: min(0px, (480px - 100vw) / 2) 0; }
+}
 .folder { display: flex; align-items: flex-end; gap: 3px; height: 58px; padding: 0 8px; }
 /* 資料夾內頁的最上緣（黏在頂部時，蓋住往上捲的內容） */
 .top::after { content: ""; display: block; height: 10px; background: var(--folder); border-radius: 8px 8px 0 0; }
 .page { position: relative; background: var(--folder); min-height: calc(100vh - var(--topH)); padding: 4px 14px calc(30px + env(safe-area-inset-bottom));
-  box-shadow: 0 4px 10px rgba(50,30,10,.18); }
+  border-radius: 0 0 8px 8px; box-shadow: 0 4px 10px rgba(50,30,10,.18); }
 .ftab { position: relative; flex: 1; border: none; cursor: pointer; padding: 0; box-shadow: inset 0 -5px 5px -4px rgba(50,30,10,.18); height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
   font-size: 10px; font-weight: 500; letter-spacing: .5px; color: rgba(42,36,32,.55);
   background: var(--tab-off); border-radius: 8px 8px 0 0; clip-path: polygon(7px 0, calc(100% - 7px) 0, 100% 100%, 0 100%); transition: height .2s, background-color .2s, color .2s; }
@@ -109,8 +118,9 @@ button { font: inherit; color: inherit; }
 
 /* ===== 步驟 2：工具列 ===== */
 .barwrap { position: sticky; top: var(--topH); z-index: 15; margin-bottom: 14px; }
-/* 已蓋章篩選器：後面放一塊跟篩選器一樣大的色塊，模糊往外散開當陰影（不會有分界線），捲動時跟票根分得開 */
-.barwrap::after { content: ""; position: absolute; inset: 4px 6px 0; z-index: -1; background: rgba(50,30,10,.32); transform: translateY(8px); filter: blur(9px); pointer-events: none; }
+/* 已蓋章篩選器的陰影：用 box-shadow（不用 filter 模糊），iPhone 黏在頂部時才不會出現方形色塊 */
+.barwrap::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  box-shadow: 0 1px 1px rgba(50,30,10,.22), 0 6px 10px -2px rgba(50,30,10,.2); }
 .bar { background: var(--cream); padding: 14px 16px 12px; }
 .bar .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .cnt { line-height: 1; }
@@ -181,7 +191,7 @@ button { font: inherit; color: inherit; }
 .t.tv { background: rgba(91,78,158,.12); color: #5B4E9E; }
 .modebox { padding: 14px 16px 14px; }
 .mode { display: flex; margin: 8px -16px 0; border-bottom: 1.5px dashed rgba(42,36,32,.18); }
-.mode button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 7px; border: 0; background: none; padding: 9px 0 7px; font: inherit; font-size: 14px; font-weight: 900; color: rgba(42,36,32,.4); border-bottom: 3px solid transparent; cursor: pointer; }
+.mode button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 7px; border: 0; background: none; padding: 9px 0 7px; font: inherit; font-size: 14px; font-weight: 900; color: rgba(42,36,32,.4); border-bottom: 3px solid transparent; margin-bottom: -1.5px; cursor: pointer; }   /* 往下 1.5px：選取底線蓋住下面的虛線 */
 .mode .mi { width: 28px; height: 28px; flex: none; transform: rotate(-10deg); opacity: .45; filter: grayscale(1); }
 .mode .mi svg { width: 100%; height: 100%; display: block; }
 .mode button[aria-pressed=true] .mi { opacity: 1; filter: none; }
@@ -221,7 +231,8 @@ button { font: inherit; color: inherit; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 
 /* ===== 步驟 3：照片 ===== */
-.pslot .sheet { padding-bottom: 16px; }
+.pslot .sheet { padding-bottom: 30px; }
+.pslot:not(.has) .sheet { padding-bottom: 46px; }   /* 還沒放照片（沒有下方按鈕列）時，拍立得下緣多留一點 */
 .slot-head { margin-bottom: 14px; }
 .slot-head .k { margin-bottom: 4px; }
 .polaroid { background: #FFFDF8; padding: 10px 10px 34px; box-shadow: 0 1px 2px rgba(50,30,10,.25), 0 6px 14px rgba(50,30,10,.16); margin: 0 6px; }
@@ -250,7 +261,7 @@ button { font: inherit; color: inherit; }
 .pill.ghost { background: transparent; }
 .slot-err { color: #7A1F12; font-size: 13px; font-weight: 700; margin-top: 10px; }
 .slot-err:empty { display: none; }
-.privacy { font-size: 12px; text-align: center; margin: -6px 0 16px; }
+.privacy { font-size: 12px; text-align: center; margin: 2px 0 22px; }
 
 .arm { color: var(--red) !important; font-weight: 700; }
 .pill.arm { border-color: var(--red); }
