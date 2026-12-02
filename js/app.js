@@ -226,7 +226,7 @@
     if (e.members && e.members.length) tags.push(`<span class="t lim">限定：${e.members.map(esc).join('、')}</span>`);
     if (e.milestone) tags.push(`<span class="t star">★ 里程碑${typeof e.milestone === 'string' ? '：' + esc(e.milestone) : ''}</span>`);
     if (e.onlineOnly) tags.push('<span class="t tv">純線上・蓋線上章</span>');
-    else if (e.online) tags.push('<span class="t tv">有轉播</span>');
+    else if (e.online) tags.push(`<span class="t tv">${e.type === '節目錄製' ? '節目播出' : '有轉播'}</span>`);   // 節目錄製＝之後節目會播出
     if (future) tags.push('<span class="t soon">即將舉行</span>');
     const rot = Paper.hash(e.id) % 30 - 20;
     const mine = state.mode === 'web' || e.onlineOnly ? webOn : checked;   // 目前模式下，這張票是不是已經蓋了（純線上一律看線上章）
@@ -266,49 +266,8 @@
     if (!closed[ym]) Paper.roughAll(mo);
     Deck.measure();
   });
-  /* 捲過去的票根收在篩選器下面：票根往上捲到篩選器底下時停住，
-     一張張疊起來，只露出紙邊。只疊「目前這個月份」的票根。 */
-  const Deck = (() => {
-    const PEEK = 14, STEP = 7, SHOW = 3, SHRINK = .05;   // 最上面那張露出 14px，下面每張再往下 7px、窄 5%，最多看到 3 張
-    let items = [], ticking = false;
-    function measure() {
-      items.forEach(it => { it.el.style.transform = ''; it.el.classList.remove('stuck', 'under'); });
-      items = [];
-      if (state.step !== 2) return;
-      document.querySelectorAll('#eventList .month:not(.closed) .evs').forEach(evs => {
-        const er = evs.getBoundingClientRect(), evsBottom = er.bottom + scrollY;
-        const list = [...evs.querySelectorAll('.evw')];   // 外層：負責陰影和位移（每張票各自有陰影，點一張不會牽動整個月份）
-        list.forEach((el, i) => {
-          const r = el.getBoundingClientRect();
-          el.style.zIndex = i + 1;                   // 後面的票蓋在前面的票上
-          items.push({ el, evs, evsBottom, top: r.top + scrollY, h: r.height });
-        });
-      });
-      update();
-    }
-    function update() {
-      ticking = false;
-      const line = $('.barwrap').getBoundingClientRect().bottom;    // 篩選器的下緣
-      // 由後往前：最晚捲過去的那張在最上層（k=0）
-      let k = 0, cur = null;
-      for (let i = items.length - 1; i >= 0; i--) {
-        const it = items[i];
-        if (it.evs !== cur) { cur = it.evs; k = 0; }
-        const natBottom = it.top - scrollY + it.h;
-        if (natBottom < line + PEEK) {
-          const depth = Math.min(k, SHOW - 1);
-          const target = Math.min(line + PEEK + depth * STEP, it.evsBottom - scrollY);   // 月份結束時一起被推走
-          it.el.style.transform = `translateY(${target - natBottom}px) scaleX(${1 - depth * SHRINK})`;
-          it.el.style.setProperty('--dim', depth);
-          it.el.classList.add('stuck'); it.el.classList.toggle('under', k > 0);
-          k++;
-        } else if (it.el.style.transform) { it.el.style.transform = ''; it.el.classList.remove('stuck', 'under'); }
-      }
-    }
-    addEventListener('scroll', () => { if (!ticking && items.length) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
-    addEventListener('resize', () => requestAnimationFrame(measure));
-    return { measure };
-  })();
+  // 票根捲動：單純上下捲（HC 2026-12-03 拿掉「捲過去疊在篩選器下面」的動畫）
+  const Deck = { measure() {} };
 
   function updateFoldText() {
     const ms = [...document.querySelectorAll('#eventList .month')];

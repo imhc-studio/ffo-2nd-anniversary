@@ -109,6 +109,7 @@ button { font: inherit; color: inherit; }
 
 /* ===== 步驟 2：工具列 ===== */
 .barwrap { position: sticky; top: var(--topH); z-index: 15; margin-bottom: 14px; }
+.barwrap.pw { filter: drop-shadow(0 1px 1px rgba(50,30,10,.28)) drop-shadow(0 10px 12px rgba(50,30,10,.3)); }   /* 篩選器陰影加深：捲動時跟票根分得開 */
 .bar { background: var(--cream); padding: 14px 16px 12px; }
 .bar .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .cnt { line-height: 1; }
@@ -139,7 +140,7 @@ button { font: inherit; color: inherit; }
 
 /* 票根：撕線上下兩個小凹洞＋虛線 */
 .evs { display: flex; flex-direction: column; gap: 9px; }
-.evw { position: relative; filter: var(--drop); }   /* 每張票自己的陰影：點一張不會牽動整個月份 */
+.evw { position: relative; filter: var(--drop); transform: translateZ(0); }   /* 獨立圖層：點票根蓋章時陰影不會閃 */   /* 每張票自己的陰影：點一張不會牽動整個月份 */
 .ev { --perf: calc(100% - 72px); display: flex; gap: 12px; align-items: center; padding: 13px 14px; cursor: pointer; position: relative; background: var(--cream);
   -webkit-mask: radial-gradient(circle at var(--perf) 0, transparent 7px, #000 7.5px), radial-gradient(circle at var(--perf) 100%, transparent 7px, #000 7.5px); -webkit-mask-composite: source-in;
   mask: radial-gradient(circle at var(--perf) 0, transparent 7px, #000 7.5px), radial-gradient(circle at var(--perf) 100%, transparent 7px, #000 7.5px); mask-composite: intersect; }
@@ -147,9 +148,6 @@ button { font: inherit; color: inherit; }
 .ev input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
 .ev:has(input:focus-visible) { outline: 2px solid var(--navy); outline-offset: -4px; }
 .ev.off { cursor: not-allowed; opacity: .55; }
-.evw.stuck { pointer-events: none; transform-origin: 50% 100%; }
-.evw.stuck .ev > * { visibility: hidden; }          /* 疊起來的票只看紙邊 */
-.evw.under .ev { filter: brightness(calc(1 - var(--dim, 1) * .05)); }
 .ev .date { flex: none; width: 38px; text-align: center; line-height: 1; }
 .ev .date b { display: block; font-family: var(--num); font-weight: 700; font-size: 26px; margin-bottom: 3px; }
 .ev .date span { font-size: 11px; color: var(--grey); }
@@ -162,8 +160,8 @@ button { font: inherit; color: inherit; }
 .t.soon { background: var(--navy); color: #fff; }
 .t.star { background: #F2CF55; color: #3A2E10; font-weight: 700; }
 .slot { flex: none; width: 48px; height: 48px; margin-left: 4px; border-radius: 50%; border: 2px dashed rgba(42,36,32,.28); position: relative; }
-.slot svg { position: absolute; inset: -6px; width: 60px; height: 60px; color: var(--red); opacity: 0; transform: scale(1.7) rotate(10deg); transition: all .2s cubic-bezier(.3,1.6,.5,1);
-  mix-blend-mode: multiply; -webkit-mask: var(--inkmask) 0 0/90px 90px; mask: var(--inkmask) 0 0/90px 90px; }
+.slot svg { position: absolute; inset: -6px; width: 60px; height: 60px; color: var(--red); opacity: 0; transform: scale(1.7) rotate(10deg); transition: opacity .2s, transform .2s cubic-bezier(.3,1.6,.5,1);
+  -webkit-mask: var(--inkmask) 0 0/90px 90px; mask: var(--inkmask) 0 0/90px 90px; }
 .ev.on .slot { border-color: transparent; }
 .ev.on .slot svg { opacity: .92; transform: scale(1) rotate(var(--r, -12deg)); }
 /* 現場章／線上章 */
