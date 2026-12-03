@@ -361,7 +361,8 @@ const Card = (() => {
     },
     magnifier() {    // 放大鏡（照 HC 參考圖）：深藍鏡框、淺藍鏡片＋兩道反光、橘色把手；中間黃色貼條放字
       line(18, '#2B3A5C', [[130, 144], [150, 164]]);
-      ctx.save(); ctx.lineCap = 'round'; line(28, '#D98A42', [[150, 164], [180, 194]]); line(8, 'rgba(255,255,255,.18)', [[156, 166], [178, 188]]); ctx.restore();
+      // 把手尾端要跟底下的圓對齊，不然會露出一圈深藍（HC 12/03）
+      ctx.save(); ctx.lineCap = 'round'; line(28, '#D98A42', [[150, 164], [182, 196]]); line(8, 'rgba(255,255,255,.18)', [[156, 166], [178, 188]]); ctx.restore();
       ctx.fillStyle = '#2B3A5C'; ctx.beginPath(); ctx.arc(86, 100, 70, 0, 7); ctx.fill();
       ctx.fillStyle = '#D4E3F2'; ctx.beginPath(); ctx.arc(86, 100, 60, 0, 7); ctx.fill();
       ctx.save(); ctx.lineCap = 'round'; ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 6;
@@ -1078,5 +1079,100 @@ const Card = (() => {
     return c;
   }
 
-  return { render, W, H, BGS, badgeImage, previewImage, assetPNG, _art: ART, _loadArt: loadArt, _style: v => { STYLE = v; } };
+  // 貼紙收集冊限動圖：方格紙背景（跟網頁上的收集冊一樣），只放拿到的貼紙
+  async function bookStory({ name, badges, total, site }) {
+    name = name || 'Backpack';
+    await loadFonts([name, '的貼紙收集冊收集了張', badges.map(b => b.name + (b.member || '') + (b.desc || '') + (b.groupDone || '')).join(''), 'see you on the 3rd! STICKER BOOK · F.F.O 2ND ANNIVERSARY made by @0123456789／' + (site.igHandle || '')]);
+    const imgs = [];
+    for (const b of badges) imgs.push(await assetPNG('badge', site, b, 2));   // 一張一張畫（共用同一個畫筆）
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const keep = ctx; ctx = cv.getContext('2d');
+    // 背景：奶油白＋淡藍方格（網頁 22px 格子 × 2.88 倍）
+    ctx.fillStyle = '#FFFDF8'; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = 'rgba(43,63,143,.07)'; ctx.lineWidth = 2.5;
+    const G = 54;   // HC 12/03：每格 54px
+    for (let x = 0; x <= W; x += G) { ctx.beginPath(); ctx.moveTo(x + .5, 0); ctx.lineTo(x + .5, H); ctx.stroke(); }
+    for (let y = 0; y <= H; y += G) { ctx.beginPath(); ctx.moveTo(0, y + .5); ctx.lineTo(W, y + .5); ctx.stroke(); }
+    // 上方正中間：商品包裝的掛孔（正面：橫膠囊＋中間上方突出半圓，像 Euro 掛孔；不加陰影）
+    {
+      const hw = 166, hh = 37, hx = W / 2 - hw / 2, hy0 = 72, br = 24;   // HC 12/03：膠囊縮成 80%、半圓 +4px、淡 20%、整個下移 4px
+      ctx.save(); ctx.globalAlpha = .7; ctx.fillStyle = '#5E584F';   // HC 12/03：再淡 10%
+      ctx.beginPath(); ctx.roundRect(hx, hy0, hw, hh, hh / 2);                       // 膠囊和半圓畫成同一塊，半透明才不會重疊變深
+      // 半圓和膠囊交接處加圓角（fr）：小圓同時貼著膠囊上緣和半圓
+      const fr = 8, cy0 = hy0 + 2, fdx = Math.sqrt((br + fr) ** 2 - (fr + 2) ** 2), fy = hy0 - fr, cx0 = W / 2;
+      ctx.moveTo(cx0 - fdx, hy0 + hh / 2); ctx.lineTo(cx0 - fdx, hy0);
+      ctx.arc(cx0 - fdx, fy, fr, Math.PI / 2, Math.atan2(cy0 - fy, fdx), true);
+      ctx.arc(cx0, cy0, br, Math.atan2(fy - cy0, -fdx), Math.atan2(fy - cy0, fdx));
+      ctx.arc(cx0 + fdx, fy, fr, Math.atan2(cy0 - fy, -fdx), Math.PI / 2, true);
+      ctx.lineTo(cx0 + fdx, hy0 + hh / 2); ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+    // 標題
+    ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
+    ctx.fillStyle = 'rgba(40,25,12,.6)'; ctx.font = F.type(20); spaced('STICKER BOOK · F.F.O 2ND ANNIVERSARY', 84, 120 + DY, 5);
+    const title = name + '的貼紙收集冊';
+    ctx.fillStyle = C.dark; const tfs = fit(title, F.hand, 99, W - 168, 40);   // 跟週年報告同字級、同位置
+    // 暱稱底下的黃色螢光筆（跟週年報告同一支筆）
+    const nw0 = ctx.measureText(name).width, hy = 236 + DY, hr = rng(nw0 | 0 + 3);
+    ctx.save(); ctx.globalCompositeOperation = 'multiply';
+    [[0, .62], [3, .38]].forEach(([off, a]) => {
+      ctx.fillStyle = `rgba(255,214,30,${a})`; ctx.beginPath();
+      const x0 = 70 + off, x1 = 80 + nw0 + 10 - off, top = hy - tfs * .34 + off, bot = hy + tfs * .1 - off;
+      ctx.moveTo(x0, top + 3); for (let px = x0; px < x1; px += 30) ctx.lineTo(px, top + hr() * 4 - (px - x0) * .012);
+      ctx.lineTo(x1, top - (x1 - x0) * .012); ctx.lineTo(x1 + 4, bot - (x1 - x0) * .012);
+      for (let px = x1; px > x0; px -= 30) ctx.lineTo(px, bot - hr() * 4 - (px - x0) * .012);
+      ctx.lineTo(x0 - 3, bot); ctx.closePath(); ctx.fill();
+    });
+    ctx.restore();
+    ctx.fillStyle = C.dark; ctx.font = F.hand(tfs); ctx.fillText(title, 80, hy);
+    // 收集進度：文字＋黃色進度條
+    const py = 322 + DY;   // HC 12/03：下移 4px
+    ctx.font = F.sans(34, 500); ctx.fillStyle = C.grey; ctx.fillText('收集了', 84, py);
+    let x = 84 + ctx.measureText('收集了').width + 14;
+    ctx.font = F.num(52); ctx.fillStyle = C.dark; const got = String(badges.length); ctx.fillText(got, x, py + 2); x += ctx.measureText(got).width + 6;
+    ctx.font = F.num(34, 700); ctx.fillStyle = C.grey; const tot = '／' + total; ctx.fillText(tot, x, py); x += ctx.measureText(tot).width + 8;
+    ctx.font = F.sans(34, 500); ctx.fillText('張', x, py); x += ctx.measureText('張').width + 28;
+    const bw = W - 84 - x, bh = 18, by = py - 22;
+    if (bw > 80) {
+      const rr = (x0, w) => { ctx.beginPath(); ctx.roundRect(x0, by, w, bh, bh / 2); ctx.fill(); };
+      ctx.fillStyle = 'rgba(42,36,32,.1)'; rr(x, bw);
+      ctx.fillStyle = '#F2C94C'; rr(x, Math.max(bh, bw * badges.length / total));
+    }
+    // 貼紙方格：張數越多欄數越多；每張下面是名字＋說明（最多兩行）
+    const n = badges.length, cols = n <= 4 ? 2 : n <= 9 ? 3 : n <= 20 ? 4 : 5, rows = Math.ceil(n / cols);
+    const top = 400 + DY, bottom = 1769 + DY - 70, avail = bottom - top, cw = (W - 120) / cols;
+    const nfs = Math.round(Math.min(36, Math.max(24, cw * .12))), dfs = Math.max(18, Math.round(nfs * .72));
+    const textH = nfs * 1.25 + dfs * 1.4 * 2 + 14, gap = 18;
+    const maxSh = Math.min(cw * .92, 340) * 1.07;
+    const ch = Math.min(avail / rows, maxSh * .88 + textH + gap + 24);
+    const sh = Math.min(maxSh, (ch - textH - gap) / .88), sw = sh / 1.07;
+    const y0 = top + Math.max(0, (avail - ch * rows) / 2.4);
+    const wrap = (t, maxW) => {                     // 說明照寬度斷行，最多兩行
+      const lines = ['']; for (const chr of t) {
+        if (ctx.measureText(lines[lines.length - 1] + chr).width > maxW) { if (lines.length === 2) { lines[1] = lines[1].slice(0, -1) + '…'; break; } lines.push(''); }
+        lines[lines.length - 1] += chr;
+      } return lines;
+    };
+    badges.forEach((b, i) => {
+      const r = Math.floor(i / cols), c = i % cols, inRow = Math.min(cols, n - r * cols);
+      const cx = 60 + (W - 120 - inRow * cw) / 2 + cw * (c + .5), cy = y0 + ch * r;
+      ctx.drawImage(imgs[i], cx - sw / 2, cy, sw, sh);
+      ctx.textAlign = 'center';
+      let ty = cy + sh * .88 + nfs * .95 + 12;             // +12：HC 12/03 指定貼紙和名字拉開（8＋4px）              // 貼紙圖本身下方有留白，名字往上貼一點
+      ctx.fillStyle = C.ink; fit(b.name, s2 => F.sans(s2, 900), nfs, cw - 12, 16); ctx.fillText(b.name, cx, ty);
+      const desc = (b.group ? b.groupDone || b.desc : b.desc) || '';
+      if (desc) {
+        ctx.fillStyle = C.grey; ctx.font = F.sans(dfs, 500);
+        wrap(desc, cw - 20).forEach((line, li) => { ty += dfs * 1.4 + (li ? 0 : 2); ctx.fillText(line, cx, ty); });   // 名字和說明之間 +2px（HC 12/03）
+      }
+    });
+    // 最下面一排：左邊 HC 的 IG、右邊手寫 see you（跟週年報告同一個位置）
+    if (site.igHandle) { ctx.fillStyle = 'rgba(40,25,12,.42)'; ctx.font = F.type(22, 700); ctx.textAlign = 'left'; spaced('made by @' + site.igHandle, 84, 1769 + DY + 4, 2); }
+    at(844, 1769 + DY, -4, () => { ctx.fillStyle = 'rgba(40,25,12,.72)'; ctx.font = F.hand(58); ctx.textAlign = 'center'; ctx.fillText('see you on the 3rd!', 0, 0); });
+    ctx = keep;
+    return cv;
+  }
+
+  return { render, W, H, BGS, badgeImage, previewImage, assetPNG, bookStory, _art: ART, _loadArt: loadArt, _style: v => { STYLE = v; } };
 })();

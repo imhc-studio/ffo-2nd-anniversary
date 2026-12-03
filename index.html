@@ -22,9 +22,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Dokdo&family=Courier+Prime:wght@400;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/font.css?v=20261203d">
-<link rel="stylesheet" href="css/font-rounded.css?v=20261203d">
-<link rel="stylesheet" href="css/style.css?v=20261203h">
+<link rel="stylesheet" href="css/font.css?v=20261203s">
+<link rel="stylesheet" href="css/font-rounded.css?v=20261203s">
+<link rel="stylesheet" href="css/style.css?v=20261203s">
 </head>
 <body>
 <div class="kraft-bg" aria-hidden="true"></div>
@@ -106,6 +106,7 @@
     <div class="fold"><button type="button" id="evFold">▴ 收合全部月份</button></div>
     <div id="eventList"></div>
 
+    <p class="mode-nudge"><span id="nudgeTxt"></span><button type="button" id="nudgeBtn"></button></p>
     <button class="ticket-btn" data-go="3" type="button"><span><small>NEXT STATION</small>下一站：照片紀錄</span><span class="arw">→</span></button>
     <div class="back"><button type="button" data-go="1">← 回上一站</button></div>
   </section>
@@ -168,14 +169,21 @@
       <div class="book-prog">你收集了 <b id="bookGot"></b><div class="book-bar"><i id="bookBar"></i></div></div>
     </div>
     <div id="bookTiers"></div>
+    <div class="book-share">
+      <button class="ticket-btn book-btn" id="bookStoryBtn" type="button"><span><small>STORY</small>把拿到的貼紙做成限動圖</span><span class="arw">→</span></button>
+      <div class="book-story" id="bookStory" hidden>
+        <div class="cardbox"><img id="bookStoryImg" alt="我的貼紙收集冊限動圖"><div class="cardwait">正在做你的限動圖…</div></div>
+        <p class="save-hint">長按上面的圖片，即可下載圖片</p>
+      </div>
+    </div>
     <p class="book-foot">還沒拿到的貼紙，去更多活動就有機會解鎖！</p>
   </div>
 </div>
 
-<script src="js/paper.js?v=20261203d"></script>
-<script src="js/photo.js?v=20261203d"></script>
-<script src="js/stats.js?v=20261203d"></script>
-<script src="js/card.js?v=20261203d"></script>
-<script src="js/app.js?v=20261203f"></script>
+<script src="js/paper.js?v=20261203s"></script>
+<script src="js/photo.js?v=20261203s"></script>
+<script src="js/stats.js?v=20261203s"></script>
+<script src="js/card.js?v=20261203s"></script>
+<script src="js/app.js?v=20261203s"></script>
 </body>
 </html>

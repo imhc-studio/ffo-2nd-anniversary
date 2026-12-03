@@ -196,6 +196,10 @@
     $('#modeHint').innerHTML = webMode ? '現在蓋的是<b>線上章</b>，只列出有轉播、節目播出的場次'
       : '現在蓋的是<b>現場章</b>，有親自到場的活動就點一下';
     $('#modeHint').classList.toggle('web', webMode);
+    // 清單底部提醒：從現場章一路蓋到底的人，可能不知道還有線上章
+    $('#nudgeTxt').textContent = webMode ? '有親自到場的活動？' : '有看直播、轉播或節目播出？';
+    $('#nudgeBtn').textContent = webMode ? '← 蓋現場章' : '切到線上章繼續蓋 →';
+    $('.mode-nudge').classList.toggle('rev', webMode);   // 線上章模式：按鈕放左邊、箭頭朝左
     const list = visible(), on = new Set(state.checked), web = new Set(state.online);
     const groups = {};
     list.forEach(e => (groups[e.date.slice(0, 7)] ||= []).push(e));
@@ -240,7 +244,7 @@
     if (e.members && e.members.length) tags.push(`<span class="t lim">限定：${e.members.map(esc).join('、')}</span>`);
     if (e.milestone) tags.push(`<span class="t star">★ 里程碑${typeof e.milestone === 'string' ? '：' + esc(e.milestone) : ''}</span>`);
     if (e.onlineOnly) tags.push('<span class="t tv">純線上・蓋線上章</span>');
-    else if (e.online) tags.push(`<span class="t tv">${e.type === '節目錄製' ? '節目播出' : '有轉播'}</span>`);   // 節目錄製＝之後節目會播出
+    else if (e.online) tags.push(`<span class="t tv">${e.type === '節目錄製' || (cfg.site.airedKeywords || []).some(k => e.name.includes(k)) ? '節目播出' : '有轉播'}</span>`);   // 節目錄製＝之後節目會播出
     if (future) tags.push('<span class="t soon">即將舉行</span>');
     const rot = Paper.hash(e.id) % 30 - 20;
     const mine = state.mode === 'web' || e.onlineOnly ? webOn : checked;   // 目前模式下，這張票是不是已經蓋了（純線上一律看線上章）
@@ -270,6 +274,11 @@
     const b = e.target.closest('button'); if (!b || b.dataset.m === state.mode) return;
     state.mode = b.dataset.m; save(); renderEvents();
   });
+  $('#nudgeBtn').onclick = () => {
+    state.mode = state.mode === 'web' ? 'live' : 'web'; save(); renderEvents();
+    const top = $('.modewrap').getBoundingClientRect().top + scrollY - $('#top').offsetHeight - 8;
+    scrollTo({ top, behavior: 'smooth' });
+  };
   // 點月份標題 → 收合／展開
   $('#eventList').addEventListener('click', e => {
     const h = e.target.closest('.mhead'); if (!h) return;
@@ -536,9 +545,26 @@
     });
   }
   const book = $('#book');
+  // 收集冊限動圖：只放拿到的貼紙，依稀有度排
+  let storyURL = null;
+  $('#bookStoryBtn').onclick = async () => {
+    const s = bookStats; if (!s) return;
+    track('sticker-book-story', '貼紙收集冊做限動圖');
+    const wrap = $('#bookStory'), img = $('#bookStoryImg');
+    wrap.hidden = false; wrap.querySelector('.cardbox').classList.remove('ready');
+    wrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const badges = [...s.badges].sort((a, c) => c.priority - a.priority);
+    const cv = await Card.bookStory({ name: state.name, badges, total: bookAll().length, site: cfg.site });
+    const blob = await new Promise(ok => cv.toBlob(ok, 'image/png'));
+    if (storyURL) URL.revokeObjectURL(storyURL);
+    img.src = storyURL = URL.createObjectURL(blob);
+    await img.decode().catch(() => {});
+    wrap.querySelector('.cardbox').classList.add('ready');
+  };
   function openBook() {
     track('sticker-book-open', '打開貼紙收集冊');
     renderBook();
+    $('#bookStory').hidden = true;                    // 貼紙可能變了，限動圖要重做
     book.scrollTop = 0;
     book.classList.add('open'); book.setAttribute('aria-hidden', 'false');
     document.documentElement.classList.add('book-on');

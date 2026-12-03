@@ -44,10 +44,10 @@
     { "id": "drama",     "name": "資深劇粉", "desc": "參加 3 場戲劇活動",        "icon": "hexagon",  "priority": 5,
       "rule": { "type": "minType", "types": ["戲劇活動"], "min": 3 } },
 
-    { "id": "online",    "name": "螢幕前的應援", "desc": "看了 3 場線上活動",    "icon": "tv",       "priority": 2,
+    { "id": "online",    "name": "螢幕前的應援", "desc": "觀看 3 場線上活動",    "icon": "tv",       "priority": 2,
       "rule": { "type": "minOnline", "min": 3 } },
 
-    { "id": "online10",  "name": "網路第一排", "desc": "看了 10 場線上活動",      "icon": "tv",       "priority": 5,
+    { "id": "online10",  "name": "網路第一排", "desc": "觀看 10 場線上活動",      "icon": "tv",       "priority": 5,
       "rule": { "type": "minOnline", "min": 10 } },
 
     { "id": "mvall",     "name": "探班全勤獎", "desc": "MV 探班全部到場",      "icon": "clap",     "priority": 7,
