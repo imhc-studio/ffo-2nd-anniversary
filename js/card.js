@@ -581,8 +581,8 @@ const Card = (() => {
   }
 
   function sticker(b, cx, cy, size, deg, memberColors, members) {
-    if (b.id === 'solo' && b.group) return soloSticker(b, 0, null, cx, cy, size, deg, members, memberColors);
-    if (b.id === 'solo' && b.member && memberColors[b.member]) return soloSticker(b, members.indexOf(b.member) + 1, memberColors[b.member], cx, cy, size, deg);
+    if (b.kind === 'solo' && b.group) return soloSticker(b, 0, null, cx, cy, size, deg, members, memberColors);
+    if (b.kind === 'solo' && b.member && memberColors[b.member]) return soloSticker(b, members.indexOf(b.member) + 1, memberColors[b.member], cx, cy, size, deg);
     if (!b.look && b.name === '入坑紀念章' && drawArt('badge:' + b.id, 'badge', cx, cy, size, deg)) return;
     const look = { ...(LOOK[b.look || b.id] || { shape: 'oval', fill: '#E7D9BD', ink: C.ink }) };
     // 預設的換行只在名字沒被改過時用；改了名字就自動拆兩行

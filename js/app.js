@@ -153,6 +153,26 @@
   const types = ['全部', ...cfg.site.types.filter(t => events.some(e => e.type === t))];
   if (!types.includes(state.filter)) state.filter = '全部';
   $('#typeChips').innerHTML = types.map(t => `<button class="tab" type="button" data-t="${esc(t)}">${esc(t)}</button>`).join('');
+  // 電腦用滑鼠：可以拖曳、滾輪左右移動（手機本來就能滑，不受影響）
+  function mouseScroll(el) {
+    let x0 = 0, s0 = 0, down = false, moved = false;
+    el.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.button !== 0) return; down = true; moved = false; x0 = e.clientX; s0 = el.scrollLeft; });
+    addEventListener('pointermove', e => {
+      if (!down) return;
+      if (Math.abs(e.clientX - x0) > 5) { moved = true; el.classList.add('dragging'); }
+      if (moved) el.scrollLeft = s0 - (e.clientX - x0);
+    });
+    addEventListener('pointerup', () => { if (!down) return; down = false; el.classList.remove('dragging'); setTimeout(() => { moved = false; }, 0); });
+    el.addEventListener('click', e => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);   // 拖完不要誤點
+    el.addEventListener('wheel', e => {
+      if (el.scrollWidth <= el.clientWidth || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      const max = el.scrollWidth - el.clientWidth;
+      if ((e.deltaY < 0 && el.scrollLeft <= 0) || (e.deltaY > 0 && el.scrollLeft >= max)) return;   // 到底了就讓頁面照常上下捲
+      el.scrollLeft += e.deltaY; e.preventDefault();
+    }, { passive: false });
+  }
+  mouseScroll($('#typeChips')); mouseScroll($('#bgPick'));
+
   $('#typeChips').addEventListener('click', e => {
     const c = e.target.closest('.tab'); if (!c) return;
     state.filter = c.dataset.t; save(); renderEvents();
@@ -493,30 +513,35 @@
   // 分區、說明都在 config/badges.json（bookTiers、desc）。排列只看設定裡的稀有度，不受最愛成員加權影響，每個人看到的順序一樣
   let bookStats = null;
   const bookAll = () => cfg.badges.badges.filter(b => b.rule);
+  // 唯粉：最愛選幾位就有幾格（7 位全選＝團粉，只有 1 格）；總數＝設定裡的貼紙數＋多出來的唯粉格
+  const soloN = () => state.fave.length === M.length ? 1 : Math.max(1, state.fave.length);
+  const bookTotal = s => bookAll().length + soloN() - 1;
   function bookCount(s) {
-    $('#bookBtnGot').textContent = `${s.badges.length}／${bookAll().length}`;
+    $('#bookBtnGot').textContent = `${s.badges.length}／${bookTotal(s)}`;
   }
-  // 唯粉認證：只放自己那一款＋一張團粉（鼓勵用，不算進總數）；拿到團粉的人只看到團粉
-  function soloSlots(b, gotSolo) {
-    const groupB = { ...b, name: b.rule.allName || '團粉認證', group: true };
-    if (gotSolo && gotSolo.group) return [{ b: groupB, own: true, nm: esc(groupB.name), cd: b.groupDone || '' }];
-    let who = gotSolo && gotSolo.member;
-    if (!who) {           // 還沒拿到：顯示最愛成員裡單獨行程去最多的那位（一樣多就照成員順序）
+  // 唯粉認證：最愛每位成員各一格，拿到的彩色、沒拿到的灰色＋一張團粉（鼓勵用，不算進總數）；拿到團粉的人只看到團粉
+  function soloSlots(b, mine) {
+    const groupB = { ...b, name: b.rule.allName || '團粉認證', group: true, kind: 'solo' };
+    if (mine.some(x => x.group)) return [{ b: groupB, own: true, nm: esc(groupB.name), cd: b.groupDone || '' }];
+    let faves = M.filter(m => state.fave.includes(m));
+    if (!faves.length) {  // 沒選最愛：放一張單獨行程去最多的那位（一樣多就照成員順序）
       const n = {};
       events.filter(e => state.checked.includes(e.id) && e.members && e.members.length === 1).forEach(e => { n[e.members[0]] = (n[e.members[0]] || 0) + 1; });
-      const faves = M.filter(m => state.fave.includes(m));
-      who = (faves.length ? faves : M).reduce((a, m) => (n[m] || 0) > (n[a] || 0) ? m : a);
+      faves = [M.reduce((a, m) => (n[m] || 0) > (n[a] || 0) ? m : a)];
     }
-    return [
-      { b: { ...b, name: b.name.replace('{member}', who), member: who }, own: !!gotSolo, nm: `${esc(who)}<br>唯粉認證`, cd: b.desc || '' },
-      { b: groupB, own: false, nm: esc(groupB.name), cd: b.groupHint || '' }
-    ];
+    const slots = faves.map(who => {
+      const got = mine.find(x => x.member === who);
+      const hint = b.soloHint || {};
+      return { b: got || { ...b, kind: 'solo', name: b.name.replace('{member}', who), member: who }, own: !!got, nm: `${esc(who)} 唯粉認證`, cd: got ? (b.desc || '') : (hint[who] || hint.default || '') };
+    });
+    return [...slots, { b: groupB, own: false, nm: esc(groupB.name), cd: b.groupHint || '' }];
   }
   function renderBook() {
     const s = bookStats; if (!s) return;
     const all = bookAll(), got = new Map(s.badges.map(b => [b.id, b]));
-    $('#bookGot').textContent = `${got.size}／${all.length}`;
-    $('#bookBar').style.width = (got.size / all.length * 100) + '%';
+    const mySolo = s.badges.filter(b => b.kind === 'solo'), total = bookTotal(s);
+    $('#bookGot').textContent = `${s.badges.length}／${total}`;
+    $('#bookBar').style.width = (s.badges.length / total * 100) + '%';
     const tiers = cfg.badges.bookTiers || [{ name: '全部成就', stars: 0, min: -Infinity }];
     const tierOf = b => tiers.findIndex(t => b.priority >= t.min);
     $('#bookTiers').innerHTML = '';
@@ -524,20 +549,22 @@
       const bs = all.filter(b => tierOf(b) === ti); if (!bs.length) return;
       const slots = [];
       bs.forEach(b => {
-        if (b.id === 'solo') { slots.push(...soloSlots(b, got.get('solo'))); return; }
+        if (b.id === 'solo') { slots.push(...soloSlots(b, mySolo)); return; }
         slots.push({ b, own: got.has(b.id), nm: esc(b.name), cd: b.desc || '' });
       });
       slots.forEach((x, i) => { x.i = i; });
       slots.sort((a, c) => (c.own - a.own) || (c.b.priority - a.b.priority) || (a.i - c.i));   // 拿到的排前面，再依稀有度
-      const have = bs.filter(b => got.has(b.id)).length;
+      const hasSolo = bs.some(b => b.id === 'solo');
+      const have = bs.filter(b => b.id !== 'solo' && got.has(b.id)).length + (hasSolo ? mySolo.length : 0);
+      const tierTotal = bs.length + (hasSolo ? soloN() - 1 : 0);
       const sec = document.createElement('section');
       sec.className = 'book-tier';
-      sec.innerHTML = `<h2>${t.stars ? `<span class="st">${'★'.repeat(t.stars)}</span>` : ''}${esc(t.name)}<span class="n">${have}／${bs.length}</span></h2>${t.note ? `<p class="note">${esc(t.note)}</p>` : ''}<div class="book-grid"></div>`;
+      sec.innerHTML = `<h2>${t.stars ? `<span class="st">${'★'.repeat(t.stars)}</span>` : ''}${esc(t.name)}<span class="n">${have}／${tierTotal}</span></h2>${t.note ? `<p class="note">${esc(t.note)}</p>` : ''}<div class="book-grid"></div>`;
       const grid = sec.querySelector('.book-grid');
       slots.forEach(x => {
         const cell = document.createElement('div');
         cell.className = 'bk' + (x.own ? '' : ' off');
-        cell.innerHTML = `<div class="pic"><img alt="${esc(x.b.name)}${x.own ? '' : '（還沒拿到）'}"></div><div class="nm">${x.nm}</div>${x.cd ? `<div class="cd">${esc(x.cd)}</div>` : ''}`;
+        cell.innerHTML = `<div class="pic"><img alt="${esc(x.b.name)}${x.own ? '' : '（還沒拿到）'}"></div><div class="nm">${x.nm}</div>${x.cd ? `<div class="cd">${esc(x.cd).replace(/\n/g, '<br>')}</div>` : ''}`;
         grid.appendChild(cell);
         Card.badgeImage(x.b, cfg.site).then(u => { cell.querySelector('img').src = u; });
       });
@@ -554,7 +581,7 @@
     wrap.hidden = false; wrap.querySelector('.cardbox').classList.remove('ready');
     wrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
     const badges = [...s.badges].sort((a, c) => c.priority - a.priority);
-    const cv = await Card.bookStory({ name: state.name, badges, total: bookAll().length, site: cfg.site });
+    const cv = await Card.bookStory({ name: state.name, badges, total: bookTotal(s), site: cfg.site });
     const blob = await new Promise(ok => cv.toBlob(ok, 'image/png'));
     if (storyURL) URL.revokeObjectURL(storyURL);
     img.src = storyURL = URL.createObjectURL(blob);
@@ -584,14 +611,14 @@
 
   // 分享網址：手機開分享選單；電腦（或不支援）就複製網址
   $('#shareUrlBtn').onclick = async () => {
-    track('share-click', '按分享給朋友');
+    track('share-click', '按分享網址給朋友');
     const b = $('#shareUrlBtn').querySelector('.at'), url = location.origin + location.pathname;
     try {
       if (navigator.share) { await navigator.share({ title: 'F.F.O 兩週年報告', text: '來做你的 F.F.O 兩週年報告！', url }); return; }
     } catch (e) { if (e.name === 'AbortError') return; }
     try { await navigator.clipboard.writeText(url); b.textContent = '網址已複製 ✓'; }
     catch (e) { prompt('複製這個網址分享給朋友：', url); return; }
-    setTimeout(() => { b.textContent = '分享給朋友'; }, 2000);
+    setTimeout(() => { b.textContent = '分享網址給朋友'; }, 2000);
   };
 
   // ---------- 清除／重新開始 ----------

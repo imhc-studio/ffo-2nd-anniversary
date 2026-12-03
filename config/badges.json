@@ -24,7 +24,22 @@
     { "id": "firstticket", "name": "第一張票根", "desc": "參加 1 場現場活動",    "icon": "ticket",   "priority": 1.5, "guaranteed": true,
       "rule": { "type": "minEvents", "min": 1 } },
     { "id": "solo",      "name": "{member} 唯粉認證", "desc": "", "groupHint": "最愛選滿 7 位成員", "groupDone": "你真棒！", "icon": "heart",    "priority": 5,
-      "rule": { "type": "soloMember", "min": 2, "allName": "團粉認證" } },
+      "_沒拿到說明": "收集冊裡灰色唯粉貼紙下面的說明；沒列的成員用 default；\\n 是換行",
+      "soloHint": {
+        "default": "參加 2 場個人行程",
+        "勝銘": "參加 4/20 大對抗\n或 Life8 店長",
+        "俊希": "參加鐵玫瑰熱音賞、\nLife8 店長或大稻埕",
+        "小新": "參加 Life8 店長\n或大稻埕夏日節",
+        "至琦": "參加 Life8 店長\n或桌遊研究社錄製"
+      },
+      "_放寬說明": "easy：單獨活動較少的成員，現場去過其中任一場就算唯粉（填活動 id＝日期-序號，見 data/events.json）；沒列的成員照 min 標準",
+      "rule": { "type": "soloMember", "min": 2, "allName": "團粉認證",
+        "easy": {
+          "勝銘": ["20260420-1", "20250323-1"],
+          "俊希": ["20250622-1", "20250713-1", "20250830-1"],
+          "小新": ["20250323-1", "20250830-1"],
+          "至琦": ["20250323-1", "20260123-1"]
+        } } },
     { "id": "bottlecap", "name": "瓶蓋工廠全勤獎", "desc": "aka 兜粉股東",    "icon": "cap",      "priority": 8,
       "rule": { "type": "allWithFlag", "flag": "bottlecap" } },
     { "id": "arena",     "name": "登上台北小巨蛋", "desc": "見證F.F.O登上小巨蛋",    "icon": "arena",    "priority": 7,

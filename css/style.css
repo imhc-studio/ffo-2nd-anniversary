@@ -276,6 +276,8 @@ button { font: inherit; color: inherit; }
 .cardwait { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 700; color: var(--grey); }
 .cardbox.ready .cardwait { display: none; }
 .save-hint { text-align: center; font-size: 14px; font-weight: 700; margin: 18px 0 20px; }
+.save-note { text-align: center; font-size: 12px; line-height: 1.5; opacity: .62; margin: -14px 12px 20px; }   /* LINE 內嵌瀏覽器不能長按存圖的提醒 */
+.tabs.dragging, .swatches.dragging { cursor: grabbing; user-select: none; }
 /* 報告頁：儲存／分享（紙標籤：米白紙＋不規則紙邊＋紙膠帶，左右並排） */
 .out-row { display: grid; grid-template-columns: minmax(0, 220px); justify-content: center; margin: 18px 6px 0; }   /* 只剩「分享給朋友」一顆，置中 */
 .tag-wrap { position: relative; filter: var(--drop); transition: transform .15s; }

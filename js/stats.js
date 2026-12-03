@@ -115,16 +115,17 @@ const Stats = (() => {
       else if (r.type === 'soloMember') {
         // 7 位全選＝團粉：不給唯粉，直接給「團粉認證」
         if (user.fave.length === members.length) {
-          ok = true; name = r.allName || '團粉認證'; b = { ...b, group: true };
+          ok = true; name = r.allName || '團粉認證'; b = { ...b, group: true, kind: 'solo' };
         } else {
-        // 只算使用者的最愛成員：他們單獨出席的場次，最多的那位要達到門檻
-        const solo = {};
-        picked.forEach(e => { if (e.members && e.members.length === 1 && user.fave.includes(e.members[0])) solo[e.members[0]] = (solo[e.members[0]] || 0) + 1; });
-        const top = topOf(solo);
-        if (top.n >= r.min) {
-          const who = top.keys[0];
-          ok = true; name = b.name.replace('{member}', who); b = { ...b, member: who };
-        }
+          // 只算使用者的最愛成員：單獨出席滿 min 場，或去過放寬名單（rule.easy）任一場；符合幾位就給幾張
+          const solo = {};
+          picked.forEach(e => { if (e.members && e.members.length === 1 && user.fave.includes(e.members[0])) solo[e.members[0]] = (solo[e.members[0]] || 0) + 1; });
+          const okM = m => (solo[m] || 0) >= r.min || ((r.easy || {})[m] || []).some(id => ids.has(id));
+          const cand = members.filter(m => user.fave.includes(m) && okM(m)).sort((a, c) => (solo[c] || 0) - (solo[a] || 0));
+          cand.forEach(who => {
+            const bo = b.boost, priority = bo && bo.ifFave && user.fave.includes(bo.ifFave) ? bo.priority : b.priority;
+            got.push({ ...b, id: 'solo-' + who, kind: 'solo', member: who, name: b.name.replace('{member}', who), priority });
+          });
         }
       }
       else if (r.type === 'allWithFlag') {
