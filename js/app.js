@@ -35,6 +35,9 @@
   state.checked = state.checked.filter(id => !onlyWeb.has(id));
   state.online = state.online.filter(id => valid.has(id) && !state.checked.includes(id));
   if (!state.photos || typeof state.photos !== 'object') state.photos = {};   // 活動被刪掉時自動清掉
+  const bootStep = state.step;   // 打開網頁時停在哪一頁（重整直接回到報告頁才用上次的圖卡）
+  // 圖卡內容的指紋：資料、設定、日期一樣才拿舊圖卡頂著，不然會閃一下舊的
+  const cardSig = () => JSON.stringify([{ ...state, step: 0, filter: 0, year: 0, onlyOn: 0, mode: 0 }, events.length, todayStr, document.querySelector('script[src*="app.js"]')?.src]);
   const save = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {} };
 
   // ---------- 點擊統計（GoatCounter）：只記「發生了幾次」，不帶任何使用者填的資料 ----------
@@ -418,9 +421,11 @@
   let cachedShown = false, bgsPreloaded = false;
   async function showCachedCard() {
     if (cachedShown) return false; cachedShown = true;
-    const blob = await Photo.store.get('lastCard').catch(() => null);
+    if (bootStep !== 4) return false;               // 從前面幾頁走過來的（可能剛改過資料或照片）→ 直接重做
+    const saved = await Photo.store.get('lastCard').catch(() => null);
     const img = $('#cardImg');
-    if (!(blob instanceof Blob) || img.getAttribute('src')) return false;
+    if (!saved || saved.sig !== cardSig() || !(saved.blob instanceof Blob) || img.getAttribute('src')) return false;
+    const blob = saved.blob;
     cardURL = URL.createObjectURL(blob); img.src = cardURL; $('#cardBox').classList.add('ready');
     return true;
   }
@@ -450,7 +455,7 @@
       cardURL = URL.createObjectURL(blob);
       img.src = cardURL;
       box.classList.add('ready');
-      Photo.store.set('lastCard', blob);
+      Photo.store.set('lastCard', { sig: cardSig(), blob });
       if (!bgsPreloaded) { bgsPreloaded = true; setTimeout(() => Card.preloadBgs(bgOptions().map(o => o.id), cfg.site), 800); }
       if (!reportTracked) { reportTracked = true; track('report-done', '做完報告（圖卡產出）'); }   // 每次打開網頁只算一次，換背景重畫不重複算
       cv.width = cv.height = 0;
