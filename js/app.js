@@ -115,8 +115,8 @@
   function paintMembers() {
     $('#members').innerHTML = M.map((m, i) => {
       const on = state.fave.includes(m), c = COL[m] || { color: '#2B3F8F', text: '#FFF8EE' };
-      const n = String(i + 1).padStart(2, '0');   // HC 畫的貼紙（stickers/）；未選取＝奶油白版
-      return `<button class="mem" type="button" data-m="${esc(m)}" aria-pressed="${on}" aria-label="${esc(m)}"><img src="stickers/member-${n}${on ? '' : '-off'}.webp?v=20261203w" alt="" draggable="false"><span class="ck" aria-hidden="true">✓</span></button>`;
+      const n = String(i + 1).padStart(2, '0');   // HC 畫的貼紙（畫面用小尺寸 stickers/ui/，圖卡用大張）；未選取＝奶油白版
+      return `<button class="mem" type="button" data-m="${esc(m)}" aria-pressed="${on}" aria-label="${esc(m)}"><img src="stickers/ui/member-${n}${on ? '' : '-off'}.webp?v=20261203u" alt="" draggable="false"><span class="ck" aria-hidden="true">✓</span></button>`;
     }).join('');
     $('#memToggle').textContent = state.fave.length === M.length ? '全部取消' : '全部選取';
   }
@@ -129,7 +129,9 @@
   // 全部選取／全部取消：同一顆按鈕，已經全選時變成「全部取消」
   $('#memToggle').onclick = () => { state.fave = state.fave.length === M.length ? [] : [...M]; save(); paintMembers(); };
   paintMembers();
-  M.forEach((m, i) => ['', '-off'].forEach(k => { new Image().src = `stickers/member-${String(i + 1).padStart(2, '0')}${k}.webp?v=20261203w`; }));   // 先載好，切換時不閃
+  // 另一種狀態（選取／未選取）的貼紙晚一點再載，先讓畫面上看得到的那 7 張下載
+  const preMembers = () => setTimeout(() => M.forEach((m, i) => ['', '-off'].forEach(k => { new Image().src = `stickers/ui/member-${String(i + 1).padStart(2, '0')}${k}.webp?v=20261203u`; })), 1500);
+  if (document.readyState === 'complete') preMembers(); else addEventListener('load', preMembers);
 
   // 步驟 1 填完才能往後走
   function step1Ok() {
