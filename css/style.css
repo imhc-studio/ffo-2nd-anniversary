@@ -9,7 +9,7 @@
   --kraft: #D9BC92; --folder: #ECDFC2; --tab-off: #CDB68F; --cream: #F6F0E3; --paper: #FFFDF8;
   --navy: #2B3F8F; --red: #B8412F; --green: #3F6B45;
   --ink: #2A2420; --grey: #7E7366;
-  --hand: "FFOHand", "FFORounded", sans-serif;
+  --hand: "FFOHandTitle", "FFOHand", "FFORounded", sans-serif;   /* 標題小包先到先用，其他字用完整版 */
   --sans: "FFORounded", -apple-system, "PingFang TC", sans-serif;
   --type: "Courier Prime", ui-monospace, monospace;
   --num: "Archivo", "FFORounded", sans-serif;

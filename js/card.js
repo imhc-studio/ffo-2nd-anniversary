@@ -480,6 +480,15 @@ const Card = (() => {
   }
   // ---------- HC 在 Figma 畫的貼紙（stickers/*.png，1.5 倍；原檔在 figma素材/貼紙 by hc）；載不到就用程式畫的 ----------
   // ox, oy＝SVG 裡對準貼紙中心的點；unit＝程式版 size 對應的 SVG 寬度
+  // 網路慢、等太久先畫了替代版（沒網格的背景、程式畫的貼紙、黑體字）時，等真的載好再通知外面重畫一次
+  let lateTimer = null;
+  const late = { fn: null };
+  function lateDone() { clearTimeout(lateTimer); lateTimer = setTimeout(() => late.fn && late.fn(), 120); }
+  function withTimeout(p, ms) {
+    let timedOut = false;
+    p.then(() => { if (timedOut) lateDone(); });
+    return Promise.race([p, new Promise(r => setTimeout(() => { timedOut = true; r(null); }, ms))]);
+  }
   const ART_BASE = ((document.currentScript || {}).src || '').replace(/js\/card\.js.*$/, '');
   const ART = {}, ART_BOX = { member: [119.5, 120, 212], solo: [120, 115.5, 200], badge: [109.5, 125, 222] };
   const artLoading = {};
@@ -491,7 +500,7 @@ const Card = (() => {
       const im = new Image(); im.onload = () => { ART[k] = im; res(); }; im.onerror = () => { delete artLoading[k]; res(); };
       im.src = ART_BASE + 'stickers/' + files[k] + '.webp?v=20261203w';
     })));
-    return Promise.race([Promise.all(jobs), new Promise(r => setTimeout(r, 5000))]);
+    return withTimeout(Promise.all(jobs), 5000);
   }
   // 報告背景圖：kraft／yellow／night／m:成員名 → bg/*.jpg；載不到就用程式畫的
   const bgCache = {};
@@ -503,7 +512,7 @@ const Card = (() => {
       const im = new Image(); im.onload = () => res(im); im.onerror = () => { delete bgCache[file]; res(null); };
       im.src = ART_BASE + 'bg/' + file + '.jpg?v=20261202';
     });
-    return Promise.race([bgCache[file], new Promise(r => setTimeout(() => r(null), 8000))]);
+    return withTimeout(bgCache[file], 30000);   // 背景圖（含網格）一定等它到再畫，不先畫沒網格的替代版；真的超過 30 秒才先用替代版、到了自動補畫
   }
   function drawArt(key, kind, cx, cy, size, deg) {
     const im = ART[key]; if (!im) return false;
@@ -684,7 +693,7 @@ const Card = (() => {
     const all = texts.join('');
     const reqs = [F.big(60), F.hand(60), F.sans(30, 400), F.sans(30, 500), F.sans(30, 700), F.sans(30, 900), F.type(20), F.type(20, 700), F.en(40), F.num(80), F.num(80, 700)]
       .map(f => document.fonts.load(f, all).catch(() => {}));
-    await Promise.race([Promise.all(reqs), new Promise(r => setTimeout(r, 6000))]);   // 最多等 6 秒
+    await withTimeout(Promise.all(reqs), 6000);   // 最多等 6 秒
   }
 
   /**
@@ -1174,5 +1183,7 @@ const Card = (() => {
     return cv;
   }
 
-  return { render, W, H, BGS, badgeImage, previewImage, assetPNG, bookStory, _art: ART, _loadArt: loadArt, _style: v => { STYLE = v; } };
+  // 先把其他背景圖下載好，之後換背景不用再等
+  function preloadBgs(ids, site) { ids.forEach(id => { loadBg(id, site); }); }
+  return { render, W, H, BGS, preloadBgs, set onLate(f) { late.fn = f; }, badgeImage, previewImage, assetPNG, bookStory, _art: ART, _loadArt: loadArt, _style: v => { STYLE = v; } };
 })();

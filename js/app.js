@@ -414,7 +414,20 @@
   // ---------- 步驟 4（暫時版：先用文字確認統計正確） ----------
   let cardSeq = 0, cardURL = null;
   let reportTracked = false;
-  async function renderReport() {
+  // 重新整理時先拿上次做好的圖卡頂著（存在手機裡），新的做好再悄悄換掉，不用盯著「正在做你的圖卡…」
+  let cachedShown = false, bgsPreloaded = false;
+  async function showCachedCard() {
+    if (cachedShown) return false; cachedShown = true;
+    const blob = await Photo.store.get('lastCard').catch(() => null);
+    const img = $('#cardImg');
+    if (!(blob instanceof Blob) || img.getAttribute('src')) return false;
+    cardURL = URL.createObjectURL(blob); img.src = cardURL; $('#cardBox').classList.add('ready');
+    return true;
+  }
+  // 網路慢時素材晚到 → 自動補畫一次（例：背景網格第一次沒出現）
+  Card.onLate = () => { if (state.step === 4) renderReport(true); };
+  async function renderReport(quiet) {
+    if (!cachedShown && await showCachedCard()) quiet = true;
     const seq = ++cardSeq;
     const picked = events.filter(e => state.checked.includes(e.id));
     const s = Stats.compute(picked, events, state, cfg);
@@ -422,7 +435,7 @@
     bookStats = s; bookCount(s);
     $('#reportTitle').textContent = `${state.name || '你'}的週年報告`;
     const box = $('#cardBox'), img = $('#cardImg');
-    box.classList.remove('ready');
+    if (!quiet) box.classList.remove('ready');
     if (cfg.site.igHandle) { $('#igHandle').textContent = '@' + cfg.site.igHandle; $('#tagHint').hidden = false; }
     try {
       const cv = await Card.render({
@@ -437,6 +450,8 @@
       cardURL = URL.createObjectURL(blob);
       img.src = cardURL;
       box.classList.add('ready');
+      Photo.store.set('lastCard', blob);
+      if (!bgsPreloaded) { bgsPreloaded = true; setTimeout(() => Card.preloadBgs(bgOptions().map(o => o.id), cfg.site), 800); }
       if (!reportTracked) { reportTracked = true; track('report-done', '做完報告（圖卡產出）'); }   // 每次打開網頁只算一次，換背景重畫不重複算
       cv.width = cv.height = 0;
     } catch (e) {
@@ -637,6 +652,7 @@
   function reset() {
     state = FRESH();
     try { localStorage.removeItem(STORE_KEY); } catch (e) {}
+    Photo.store.del('lastCard');
     SLOTS.forEach(sl => { Photo.store.del(sl.id); delete photoImgs[sl.id]; const b = document.querySelector(`.pslot[data-slot="${sl.id}"]`); b.classList.remove('has'); b.querySelector('img').removeAttribute('src'); });
     nameInput.value = ''; sinceInput.value = ''; updateName(); paintMembers(); go(1);
   }
