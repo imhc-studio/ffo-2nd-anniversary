@@ -113,7 +113,7 @@
     $('#members').innerHTML = M.map((m, i) => {
       const on = state.fave.includes(m), c = COL[m] || { color: '#2B3F8F', text: '#FFF8EE' };
       const n = String(i + 1).padStart(2, '0');   // HC 畫的貼紙（stickers/）；未選取＝奶油白版
-      return `<button class="mem" type="button" data-m="${esc(m)}" aria-pressed="${on}" aria-label="${esc(m)}"><img src="stickers/member-${n}${on ? '' : '-off'}.png?v=20261202b" alt="" draggable="false"><span class="ck" aria-hidden="true">✓</span></button>`;
+      return `<button class="mem" type="button" data-m="${esc(m)}" aria-pressed="${on}" aria-label="${esc(m)}"><img src="stickers/member-${n}${on ? '' : '-off'}.webp?v=20261203w" alt="" draggable="false"><span class="ck" aria-hidden="true">✓</span></button>`;
     }).join('');
     $('#memToggle').textContent = state.fave.length === M.length ? '全部取消' : '全部選取';
   }
@@ -126,7 +126,7 @@
   // 全部選取／全部取消：同一顆按鈕，已經全選時變成「全部取消」
   $('#memToggle').onclick = () => { state.fave = state.fave.length === M.length ? [] : [...M]; save(); paintMembers(); };
   paintMembers();
-  M.forEach((m, i) => ['', '-off'].forEach(k => { new Image().src = `stickers/member-${String(i + 1).padStart(2, '0')}${k}.png?v=20261202b`; }));   // 先載好，切換時不閃
+  M.forEach((m, i) => ['', '-off'].forEach(k => { new Image().src = `stickers/member-${String(i + 1).padStart(2, '0')}${k}.webp?v=20261203w`; }));   // 先載好，切換時不閃
 
   // 步驟 1 填完才能往後走
   function step1Ok() {
@@ -430,7 +430,8 @@
         photo: photoImgs.group ? { img: photoImgs.group, crop: state.photos.group } : null,
         bg: bgColor(), bgId: state.bg, badgeIds: state.badgeIds, bottom: state.bottom, badgeOff: state.badgeOff || []
       });
-      const blob = await new Promise(ok => cv.toBlob(ok, 'image/png'));
+      // 存成 JPEG：比 PNG 快很多（手機上存 PNG 要 1～3 秒）、檔案小 5 倍，畫質肉眼看不出差別
+      const blob = await new Promise(ok => cv.toBlob(ok, 'image/jpeg', 0.95));
       if (seq !== cardSeq) return;                       // 期間又重畫了，丟掉舊的
       if (cardURL) URL.revokeObjectURL(cardURL);
       cardURL = URL.createObjectURL(blob);
@@ -503,12 +504,20 @@
     let on = state.badgeIds ? [...state.badgeIds] : all.slice(0, 6);
     const id = c.dataset.b;
     if (on.includes(id)) on = on.filter(x => x !== id);
-    else if (on.length >= 6) { c.animate([{ transform: 'translateX(-4px)' }, { transform: 'translateX(4px)' }, { transform: 'none' }], 200); return; }
+    else if (on.length >= 6) { c.animate([{ transform: 'translateX(-4px)' }, { transform: 'translateX(4px)' }, { transform: 'none' }], 200); toast('要先取消打勾的貼紙，才能換新的喔！'); return; }
     else on.push(id);
     state.badgeIds = on; save(); renderReport();
   });
   $('#badgeReset').onclick = () => { if (allMode) state.badgeOff = []; else state.badgeIds = null; save(); renderReport(); };
 
+  // 底部小提示：出現 2.4 秒後淡出
+  let toastTimer = null;
+  function toast(msg) {
+    let t = $('#toast');
+    if (!t) { t = document.createElement('div'); t.id = 'toast'; t.className = 'toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+    t.textContent = msg; t.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+  }
   // ---------- 貼紙收集冊：全部成就，拿到的彩色、沒拿到的灰階 ----------
   // 分區、說明都在 config/badges.json（bookTiers、desc）。排列只看設定裡的稀有度，不受最愛成員加權影響，每個人看到的順序一樣
   let bookStats = null;
@@ -520,6 +529,8 @@
     $('#bookBtnGot').textContent = `${s.badges.length}／${bookTotal(s)}`;
   }
   // 唯粉認證：最愛每位成員各一格，拿到的彩色、沒拿到的灰色＋一張團粉（鼓勵用，不算進總數）；拿到團粉的人只看到團粉
+  // 個人活動場數：有勾、而且是成員限定（不是全員）且包含這位成員的場次
+  const soloCount = who => events.filter(e => state.checked.includes(e.id) && e.members && e.members.length < M.length && e.members.includes(who)).length;
   function soloSlots(b, mine) {
     const groupB = { ...b, name: b.rule.allName || '團粉認證', group: true, kind: 'solo' };
     if (mine.some(x => x.group)) return [{ b: groupB, own: true, nm: esc(groupB.name), cd: b.groupDone || '' }];
@@ -532,7 +543,7 @@
     const slots = faves.map(who => {
       const got = mine.find(x => x.member === who);
       const hint = b.soloHint || {};
-      return { b: got || { ...b, kind: 'solo', name: b.name.replace('{member}', who), member: who }, own: !!got, nm: `${esc(who)} 唯粉認證`, cd: got ? (b.desc || '') : (hint[who] || hint.default || '') };
+      return { b: got || { ...b, kind: 'solo', name: b.name.replace('{member}', who), member: who }, own: !!got, nm: `${esc(who)} 唯粉認證`, cd: got ? (b.soloDone || b.desc || '').replace('{member}', who).replace('{n}', soloCount(who)) : (hint[who] || hint.default || '') };
     });
     return [...slots, { b: groupB, own: false, nm: esc(groupB.name), cd: b.groupHint || '' }];
   }
@@ -580,9 +591,10 @@
     const wrap = $('#bookStory'), img = $('#bookStoryImg');
     wrap.hidden = false; wrap.querySelector('.cardbox').classList.remove('ready');
     wrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    const badges = [...s.badges].sort((a, c) => c.priority - a.priority);
+    const badges = [...s.badges].sort((a, c) => c.priority - a.priority)
+      .map(b => b.kind === 'solo' && !b.group && b.soloDone ? { ...b, soloText: b.soloDone.replace('{member}', b.member).replace('{n}', soloCount(b.member)) } : b);   // 唯粉說明同收集冊
     const cv = await Card.bookStory({ name: state.name, badges, total: bookTotal(s), site: cfg.site });
-    const blob = await new Promise(ok => cv.toBlob(ok, 'image/png'));
+    const blob = await new Promise(ok => cv.toBlob(ok, 'image/jpeg', 0.95));
     if (storyURL) URL.revokeObjectURL(storyURL);
     img.src = storyURL = URL.createObjectURL(blob);
     await img.decode().catch(() => {});

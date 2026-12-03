@@ -489,7 +489,7 @@ const Card = (() => {
     const want = Object.keys(files).filter(k => !who || k === 'badge:since' || who.includes(k.split(':')[1]));
     const jobs = want.map(k => artLoading[k] || (artLoading[k] = new Promise(res => {
       const im = new Image(); im.onload = () => { ART[k] = im; res(); }; im.onerror = () => { delete artLoading[k]; res(); };
-      im.src = ART_BASE + 'stickers/' + files[k] + '.png?v=20261202m';
+      im.src = ART_BASE + 'stickers/' + files[k] + '.webp?v=20261203w';
     })));
     return Promise.race([Promise.all(jobs), new Promise(r => setTimeout(r, 5000))]);
   }
@@ -1082,7 +1082,7 @@ const Card = (() => {
   // 貼紙收集冊限動圖：方格紙背景（跟網頁上的收集冊一樣），只放拿到的貼紙
   async function bookStory({ name, badges, total, site }) {
     name = name || 'Backpack';
-    await loadFonts([name, '的貼紙收集冊收集了張', badges.map(b => b.name + (b.member || '') + (b.desc || '') + (b.groupDone || '')).join(''), 'see you on the 3rd! STICKER BOOK · F.F.O 2ND ANNIVERSARY made by @0123456789／' + (site.igHandle || '')]);
+    await loadFonts([name, '的貼紙收集冊收集了張', badges.map(b => b.name + (b.member || '') + (b.desc || '') + (b.soloText || '') + (b.groupDone || '')).join(''), 'see you on the 3rd! STICKER BOOK · F.F.O 2ND ANNIVERSARY made by @0123456789／' + (site.igHandle || '')]);
     const imgs = [];
     for (const b of badges) imgs.push(await assetPNG('badge', site, b, 2));   // 一張一張畫（共用同一個畫筆）
     const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
@@ -1161,7 +1161,7 @@ const Card = (() => {
       ctx.textAlign = 'center';
       let ty = cy + sh * .88 + nfs * .95 + 12;             // +12：HC 12/03 指定貼紙和名字拉開（8＋4px）              // 貼紙圖本身下方有留白，名字往上貼一點
       ctx.fillStyle = C.ink; fit(b.name, s2 => F.sans(s2, 900), nfs, cw - 12, 16); ctx.fillText(b.name, cx, ty);
-      const desc = (b.group ? b.groupDone || b.desc : b.desc) || '';
+      const desc = (b.group ? b.groupDone || b.desc : b.soloText || b.desc) || '';
       if (desc) {
         ctx.fillStyle = C.grey; ctx.font = F.sans(dfs, 500);
         wrap(desc, cw - 20).forEach((line, li) => { ty += dfs * 1.4 + (li ? 0 : 2); ctx.fillText(line, cx, ty); });   // 名字和說明之間 +2px（HC 12/03）

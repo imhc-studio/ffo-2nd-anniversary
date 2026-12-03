@@ -273,7 +273,7 @@ button { font: inherit; color: inherit; }
 .cardbox { position: relative; aspect-ratio: 1080 / 1920; margin: 4px 6px 14px; background: rgba(42,36,32,.08); box-shadow: 0 2px 4px rgba(50,30,10,.25), 0 14px 30px rgba(50,30,10,.25); }
 .cardbox img { display: block; width: 100%; height: 100%; -webkit-touch-callout: default; }
 .cardbox img:not([src]) { visibility: hidden; }
-.cardwait { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 700; color: var(--grey); }
+.cardwait { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: max-content; max-width: calc(100% - 32px); padding: 10px 20px; border-radius: 999px; background: rgba(246,240,227,.94); box-shadow: 0 4px 14px rgba(42,36,32,.18); font-weight: 700; color: var(--ink); text-align: center; }
 .cardbox.ready .cardwait { display: none; }
 .save-hint { text-align: center; font-size: 14px; font-weight: 700; margin: 18px 0 20px; }
 .save-note { text-align: center; font-size: 12px; line-height: 1.5; opacity: .62; margin: -14px 12px 20px; }   /* LINE 內嵌瀏覽器不能長按存圖的提醒 */
@@ -360,3 +360,7 @@ html.book-on, html.book-on body { overflow: hidden; }
 .book-foot { text-align: center; font-size: 11px; color: var(--grey); padding: 22px 0 40px; }
 /* 票根按鈕右邊的線條圖示：分享（方框＋向上箭頭）、貼紙收集冊（打開的書）。圖示 22px、viewBox 24 → stroke-width 1.64＝畫面上 1.5px */
 .ticket-btn .share-ic { width: 22px; height: 22px; flex: none; display: block; }
+
+/* 底部小提示（例：成就貼紙選滿 6 個再點） */
+.toast { position: fixed; left: 50%; bottom: calc(28px + env(safe-area-inset-bottom)); z-index: 999; width: max-content; max-width: calc(100vw - 40px); padding: 11px 18px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 14px; font-weight: 700; line-height: 1.4; text-align: center; box-shadow: 0 6px 18px rgba(42,36,32,.25); opacity: 0; visibility: hidden; transform: translate(-50%, 10px); transition: opacity .2s, transform .2s, visibility 0s .2s; pointer-events: none; }
+.toast.show { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition: opacity .2s, transform .2s, visibility 0s; }

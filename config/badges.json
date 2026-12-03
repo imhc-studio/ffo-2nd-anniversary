@@ -23,7 +23,8 @@
       "rule": { "type": "minEvents", "min": 3 } },
     { "id": "firstticket", "name": "第一張票根", "desc": "參加 1 場現場活動",    "icon": "ticket",   "priority": 1.5, "guaranteed": true,
       "rule": { "type": "minEvents", "min": 1 } },
-    { "id": "solo",      "name": "{member} 唯粉認證", "desc": "", "groupHint": "最愛選滿 7 位成員", "groupDone": "你真棒！", "icon": "heart",    "priority": 5,
+    { "id": "solo",      "name": "{member} 唯粉認證", "desc": "", "groupHint": "最愛選滿 7 位成員", "groupDone": "你真棒！", "soloDone": "參加 {n} 場個人行程", "icon": "heart",    "priority": 5,
+      "_拿到說明": "soloDone：收集冊裡彩色唯粉貼紙下面的說明，{n} 會換成他參加過的該成員個人行程場數（成員限定場），{member} 會換成成員名字",
       "_沒拿到說明": "收集冊裡灰色唯粉貼紙下面的說明；沒列的成員用 default；\\n 是換行",
       "soloHint": {
         "default": "參加 2 場個人行程",
