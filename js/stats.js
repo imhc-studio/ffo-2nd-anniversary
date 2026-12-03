@@ -147,7 +147,7 @@ const Stats = (() => {
       else if (r.type === 'hasEvent') ok = ids.has(r.id);
       else if (r.type === 'minOnline') ok = (ctx.onlineEv || []).length >= r.min;      // 線上追的場次
       else if (r.type === 'allOfType') {
-        const pool = all.filter(e => r.types.includes(e.type) && isPast(e));
+        const pool = all.filter(e => r.types.includes(e.type) && isPast(e) && !(r.groupOnly && e.members && e.members.length));
         ok = pool.length > 0 && pool.every(e => ids.has(e.id));
       }
 
