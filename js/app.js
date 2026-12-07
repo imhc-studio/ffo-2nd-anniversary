@@ -551,8 +551,8 @@
     $('#bookBtnGot').textContent = `${s.badges.length}／${bookTotal(s)}`;
   }
   // 唯粉認證：最愛每位成員各一格，拿到的彩色、沒拿到的灰色＋一張團粉（鼓勵用，不算進總數）；拿到團粉的人只看到團粉
-  // 個人活動場數：有勾、而且是成員限定（不是全員）且包含這位成員的場次
-  const soloCount = who => events.filter(e => state.checked.includes(e.id) && e.members && e.members.length < M.length && e.members.includes(who)).length;
+  // 個人／分組行程場數：有勾、包含這位成員、而且是 maxGroup 人以下的場次（跟 stats.js 的唯粉判定同一套）
+  const soloCount = who => { const mg = (cfg.badges.badges.find(b => b.id === 'solo') || {}).rule?.maxGroup || M.length - 1; return events.filter(e => state.checked.includes(e.id) && e.members && e.members.length <= mg && !e.onlineOnly && e.members.includes(who)).length; };
   function soloSlots(b, mine) {
     const groupB = { ...b, name: b.rule.allName || '團粉認證', group: true, kind: 'solo' };
     if (mine.some(x => x.group)) return [{ b: groupB, own: true, nm: esc(groupB.name), cd: b.groupDone || '' }];

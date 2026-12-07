@@ -117,10 +117,10 @@ const Stats = (() => {
         if (user.fave.length === members.length) {
           ok = true; name = r.allName || '團粉認證'; b = { ...b, group: true, kind: 'solo' };
         } else {
-          // 只算使用者的最愛成員：單獨出席滿 min 場，或去過放寬名單（rule.easy）任一場；符合幾位就給幾張
+          // 只算使用者的最愛成員：現場參加過、有他的個人或分組行程（rule.maxGroup 人以下，純線上不算）達門檻（rule.minBy，沒列用 rule.min）；符合幾位就給幾張（HC 12/07）
           const solo = {};
-          picked.forEach(e => { if (e.members && e.members.length === 1 && user.fave.includes(e.members[0])) solo[e.members[0]] = (solo[e.members[0]] || 0) + 1; });
-          const okM = m => (solo[m] || 0) >= r.min || ((r.easy || {})[m] || []).some(id => ids.has(id));
+          picked.forEach(e => { if (e.members && e.members.length <= r.maxGroup && !e.onlineOnly) e.members.forEach(m => { if (user.fave.includes(m)) solo[m] = (solo[m] || 0) + 1; }); });
+          const okM = m => (solo[m] || 0) >= ((r.minBy || {})[m] ?? r.min);
           const cand = members.filter(m => user.fave.includes(m) && okM(m)).sort((a, c) => (solo[c] || 0) - (solo[a] || 0));
           cand.forEach(who => {
             const bo = b.boost, priority = bo && bo.ifFave && user.fave.includes(bo.ifFave) ? bo.priority : b.priority;
