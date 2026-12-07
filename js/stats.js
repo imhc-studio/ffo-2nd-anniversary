@@ -56,9 +56,9 @@ const Stats = (() => {
     // 線上追（有轉播／播出的場次，現場有勾的不重複算）
     const liveIds = new Set(picked.map(e => e.id)), webSet = new Set(user.online || []);
     const onlineEv = all.filter(e => webSet.has(e.id) && !liveIds.has(e.id));
-    // 入坑後的重要時刻：不用勾也有，標出在場／線上
+    // 重要時刻：每個人都列出全部（已發生的），標出在場／線上；沒參加的畫灰色 ○（HC 12/07）
     const td = new Date(), todayStr = `${td.getFullYear()}-${String(td.getMonth() + 1).padStart(2, '0')}-${String(td.getDate()).padStart(2, '0')}`;
-    const milestonesSince = all.filter(e => e.milestone && e.date <= todayStr && (!user.since || e.date >= user.since || liveIds.has(e.id) || webSet.has(e.id)))   // 入坑前但有參加的也算
+    const milestonesSince = all.filter(e => e.milestone && e.date <= todayStr)
       .sort((a, b) => a.date.localeCompare(b.date))
       .map(e => ({ date: e.date, name: e.name, reason: typeof e.milestone === 'string' ? e.milestone : '', how: liveIds.has(e.id) ? 'live' : webSet.has(e.id) ? 'online' : '' }));
 

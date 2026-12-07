@@ -17,7 +17,7 @@
   },
 
   "badges": [
-    { "id": "since",     "name": "入坑紀念章", "desc": "Backpack認證！",      "icon": "backpack", "priority": 1,  "guaranteed": true,
+    { "id": "since",     "name": "入坑紀念章", "desc": "Backpack 認證！",      "icon": "backpack", "priority": 1,  "guaranteed": true,
       "rule": { "type": "hasSinceDate" } },
     { "id": "opened",    "name": "三見鍾情", "desc": "參加 3 場現場活動", "icon": "ticket",   "priority": 2,  "guaranteed": true,
       "rule": { "type": "minEvents", "min": 3 } },
@@ -43,11 +43,11 @@
         } } },
     { "id": "bottlecap", "name": "瓶蓋工廠全勤獎", "desc": "aka 兜粉股東",    "icon": "cap",      "priority": 8,
       "rule": { "type": "allWithFlag", "flag": "bottlecap" } },
-    { "id": "arena",     "name": "登上台北小巨蛋", "desc": "見證F.F.O登上小巨蛋",    "icon": "arena",    "priority": 7,
+    { "id": "arena",     "name": "登上台北小巨蛋", "desc": "見證 F.F.O 登上小巨蛋",    "icon": "arena",    "priority": 7,
       "rule": { "type": "anyWithFlag", "flag": "arena" } },
     { "id": "island",    "name": "環島巡禮", "desc": "追過北中南東部活動",          "icon": "map",      "priority": 6,
       "rule": { "type": "allRegions" } },
-    { "id": "dance",     "name": "跟著KATO老師舞力全開", "desc": "上過 KATO 老師的舞蹈課",            "icon": "music",    "priority": 4,
+    { "id": "dance",     "name": "跟著 KATO 老師舞力全開", "desc": "上過加藤的舞蹈課",            "icon": "music",    "priority": 4,
       "rule": { "type": "nameContains", "keyword": "舞蹈課", "min": 1 } },
     { "id": "firstsaw",  "name": "是我先看到ㄉ！", "desc": "出道那天就在現場",    "icon": "eye",      "priority": 9,
       "rule": { "type": "eventOnDate", "date": "2024-12-28" } },

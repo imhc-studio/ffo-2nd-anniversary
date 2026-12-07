@@ -1159,7 +1159,11 @@ const Card = (() => {
     const y0 = top + Math.max(0, (avail - ch * rows) / 2.4);
     const wrap = (t, maxW) => {                     // 說明照寬度斷行，最多兩行
       const lines = ['']; for (const chr of t) {
-        if (ctx.measureText(lines[lines.length - 1] + chr).width > maxW) { if (lines.length === 2) { lines[1] = lines[1].slice(0, -1) + '…'; break; } lines.push(''); }
+        if (ctx.measureText(lines[lines.length - 1] + chr).width > maxW) {
+          if (lines.length === 2) { lines[1] = lines[1].slice(0, -1) + '…'; break; }
+          const cur = lines[lines.length - 1], sp = cur.lastIndexOf(' ');   // 有空格就斷在空格，不斷在詞中間（例：上過 KATO／老師的舞蹈課）HC 12/07
+          if (sp > 0) { lines[lines.length - 1] = cur.slice(0, sp); lines.push(cur.slice(sp + 1)); } else lines.push('');
+        }
         lines[lines.length - 1] += chr;
       } return lines;
     };
